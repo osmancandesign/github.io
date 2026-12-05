@@ -1313,8 +1313,8 @@ function render(){
   document.querySelectorAll("#tabs a").forEach(a=>{ if(a.dataset.v===(TAB_OF[S.view]||S.view)) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(!S.ready){ view.innerHTML=`<section class="block"><p class="muted" style="margin:0">Veriler yükleniyor…</p></section>`; return; }
   let banner = S.mode==="gs" ? "" : S.mode==="db"&&S.stale ? `<div class="banner">Veriler henüz alınamadı ya da güncel olmayabilir. Bağlantı gelince kendiliğinden yenilenir.</div>` : "";
-  const rs = S.restore ? `<div class="banner">Yedekte ${S.restore.products.length} ürün ve ${S.restore.moves.length+S.restore.entries.length} kayıt var. Aynı kayıtların üzerine yazılır; yedekte olmayan kayıtlarınız silinmez.
-    <div class="row"><button class="btn primary small" data-act="restoreGo">Yedeği yükle</button><button class="btn small" data-act="restoreCancel">Vazgeç</button></div></div>` : "";
+  const rs = S.restore ? (S.restore.replace ? `<div class="banner"><b>Depo yeniden kurulacak.</b> Depodaki mevcut ${S.products.length} ürün ve bunlara ait ${S.moves.length} stok/uygulama kaydı silinecek; yerine dosyadaki ${S.restore.products.length} ürün gelecek. Gübre planındaki aynı ürünler yeni ürünlere bağlanır; planda olup depoda karşılığı olmayan ürünler stoğu sıfır olarak kalır. Bahçeler, işçilik, hasat, tedarikçi ve analiz kayıtları silinmez. Bu işlem geri alınamaz; emin değilseniz önce “Yedek indir” ile yedek alın.` : `<div class="banner">Yedekte ${S.restore.products.length} ürün ve ${S.restore.moves.length+S.restore.entries.length} kayıt var. Aynı kayıtların üzerine yazılır; yedekte olmayan kayıtlarınız silinmez.`)+`
+    <div class="row"><button class="btn primary small" data-act="restoreGo">${S.restore.replace?"Sil ve yükle":"Yedeği yükle"}</button><button class="btn small" data-act="restoreCancel">Vazgeç</button></div></div>` : "";
   document.body.classList.toggle("setup",S.mode==="setup");
   if(S.mode==="setup"){ view.innerHTML=vSetup(); return; }
   if(S.authErr) banner+=`<div class="banner">Şifre kabul edilmedi; kayıtlar gönderilemiyor. <a href="#ayar">Ayarlar</a>’dan bağlantıyı yenileyin.</div>`;
@@ -1525,13 +1525,28 @@ document.getElementById("restoreFile").addEventListener("change",async e=>{
     S.restore={settings:o.settings&&Array.isArray(o.settings.sections)?o.settings:null,
       products:o.products.filter(x=>x&&x.id&&x.name), moves:o.moves.filter(x=>x&&x.id&&x.productId&&x.kind),
       entries:(Array.isArray(o.entries)?o.entries:[]).filter(x=>x&&x.id&&x.t), logo:typeof o.logo==="string"?o.logo:"",
-      photos:o.photos&&typeof o.photos==="object"?Object.values(o.photos).filter(x=>x&&x.id&&x.thumb):[]};
+      photos:o.photos&&typeof o.photos==="object"?Object.values(o.photos).filter(x=>x&&x.id&&x.thumb):[],
+      replace:o.replace==="depo"};
     render(); window.scrollTo(0,0);
   }catch(err){ toast("Bu dosya bu uygulamanın yedeği değil"); }
 });
 async function doRestore(){
   const r=S.restore; if(!r) return; S.restore=null; toast("Yedek yükleniyor…"); render();
   let ok=true;
+  if(r.replace){
+    const low=x=>String(x||"").trim().toLocaleLowerCase("tr"), map={}, inPlan=new Set();
+    Object.values(plans()).forEach(o=>Object.keys(o||{}).forEach(id=>inPlan.add(id)));
+    S.products.forEach(op=>{ const np=r.products.find(n=>low(n.name)===low(op.name)||(n.planOf||[]).some(x=>low(x)===low(op.name)));
+      if(np){ map[op.id]=np.id; if(!np.mnotes||!Object.keys(np.mnotes).length) np.mnotes=op.mnotes||{}; } });
+    const keep=new Set([...inPlan].filter(id=>!map[id]));
+    for(const m of [...S.moves]){ if(!ok) break; if(m.photos) await dropPhotos(m.photos); ok=await write("move","delete",{id:m.id}); }
+    for(const p of [...S.products]){ if(!ok) break; if(keep.has(p.id)) continue; ok=await write("product","delete",{id:p.id}); }
+    if(ok && inPlan.size){ const np={};
+      Object.entries(plans()).forEach(([sid,o])=>{ const t={}; Object.entries(o||{}).forEach(([pid,arr])=>{ const k=map[pid]||pid;
+        t[k]=Array.isArray(t[k])?t[k].map((v,i)=>rnd((Number(v)||0)+(Number(arr[i])||0))):arr; }); np[sid]=t; });
+      S.settings={...S.settings,plans:np}; ok=await savePlans(); }
+    r.products.forEach(p=>{ delete p.planOf; });
+  }
   if(r.settings) ok=await write("settings","set",r.settings) && ok;
   for(const p of r.products){ if(!ok) break; ok=await write("product","set",p); }
   for(const m of r.moves){ if(!ok) break; ok=await write("move","set",m); }
