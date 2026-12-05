@@ -1,0 +1,38 @@
+{
+ "id": "./",
+ "name": "Barak Pista Bahçe Yönetim",
+ "short_name": "Barak Pista",
+ "description": "Antep fıstığı bahçeleri için gübre, ilaç, stok, işçilik ve hasat takibi",
+ "lang": "tr",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F4F8EE",
+ "theme_color": "#4F7A28",
+ "categories": [
+  "productivity",
+  "business"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
