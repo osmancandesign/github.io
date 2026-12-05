@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.osmancandesign.twa",
+        "sha256_cert_fingerprints": ["9B:2A:43:94:B2:AE:90:96:8A:F7:5B:A7:0A:C3:D6:32:64:9B:34:FE:42:02:50:EA:9A:E8:52:72:C1:CE:74:E0"]
+      }
+    }]
