@@ -234,6 +234,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .toast.on{opacity:1}
 @media (min-width:701px){.toast{bottom:28px}}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}.pbtns button:active{transform:none}}
+.pk{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--pist-soft);color:var(--pist-deep);font-size:.8rem;font-weight:600;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -361,6 +362,12 @@ function lastPrice(pid){
   return best?best.price:0;
 }
 const stepOf = p => Number(p.step)>0 ? Number(p.step) : 25;
+const PACKS=["çuval","bidon","şişe","kova","paket","kutu","torba","adet"];
+const packOf = p => p.packName || "adet";
+function packText(p,q){ const k=Number(p.step), v=Number(q); if(!(k>0)||!(v>0)) return "";
+  const n=Math.floor(v/k+1e-9), r=Math.round((v-n*k)*1000)/1000, u=p.unit||"";
+  if(!n) return "";
+  return `${nf(n,0)} ${packOf(p)} × ${nf(k)} ${u}`+(r>0?` + ${nf(r)} ${u}`:""); }
 function backupButtons(cls){
   return `<button class="${cls}" data-act="yedekIndir">Yedek indir</button><button class="${cls}" data-act="csv">Excel/CSV indir</button>`+`<button class="${cls} ${cls==="hbtn"?"orange":""}" data-act="yedekYukle">Yedek yükle</button>`;
 }
@@ -704,7 +711,8 @@ function vStok(){
   h+=`<div class="depo"><section class="block quick"><h2>Depoya gübre / ilaç girişi</h2>
     <div class="fields">
       <label class="f full">Ürün<select data-f="q.productId"><option value="">Ürün seçin</option>${sorted.map(p=>`<option value="${p.id}" ${q.productId===p.id?"selected":""}>${esc(plabel(p))}</option>`).join("")}</select>${S.err.qproduct?`<span class="h low">${S.err.qproduct}</span>`:""}</label>
-      <label class="f">Eklenecek miktar${qp?` (${esc(qp.unit)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="q.qty" value="${esc(q.qty)}">${S.err.qqty?`<span class="h low">${S.err.qqty}</span>`:""}</label>
+      ${qp&&Number(qp.step)>0?`<label class="f">Kaç ${esc(packOf(qp))} (1 ${esc(packOf(qp))} = ${nf(qp.step)} ${esc(qp.unit)})<input type="number" inputmode="numeric" min="0" step="1" data-f="q.adet" value="${esc(q.adet||"")}"><span class="h">Yazarsanız miktar kendiliğinden hesaplanır</span></label>`:""}
+      <label class="f">Eklenecek miktar${qp?` (${esc(qp.unit)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="q.qty" value="${esc(q.qty)}">${S.err.qqty?`<span class="h low">${S.err.qqty}</span>`:(qp&&Number(qp.step)>0?`<span class="h">${packText(qp,q.qty)?esc(packText(qp,q.qty)):"Toplam miktar"}</span>`:"")}</label>
       <label class="f">Birim fiyat (₺)<input type="number" inputmode="decimal" min="0" step="any" data-f="q.price" value="${esc(q.price)}"></label>
     </div>
     <button class="btn primary wide" style="margin-top:14px" data-act="quickAdd">Stoğa ekle</button>
@@ -720,7 +728,7 @@ function productCard(p){
   const sub=[p.brand||"", SUBNAME[p.sub]||TYPES[p.type]||"", p.active?"Etken: "+p.active:"", METHODS[p.method]||"", p.group?"Grup "+p.group:"", p.location||"", Number(p.phi)>0?`Hasat öncesi bekleme ${nf(p.phi,0)} gün`:""].filter(Boolean).join(" · ");
   return `<article class="pcard ${low?"crit":""}">
     <div class="row space" style="flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><div class="pn">${esc(p.name)}</div><div class="ps">${esc(sub)}</div></div><span class="st ${low?"crit":"ok"}">${low?"⚠ Kritik stok":"Yeterli"}</span></div>
-    <div class="row space" style="align-items:flex-end"><div><span class="pq num">${nf(st)}</span> <span class="pu">${u}</span> ${Number(p.minStock)>0?`<span class="pm">(Min: ${nf(p.minStock)} ${u})</span>`:""}</div><div class="pp num">${lp?`Birim: ${tl(lp)}/${u}`:"Fiyat girilmedi"}</div></div>
+    <div class="row space" style="align-items:flex-end"><div><span class="pq num">${nf(st)}</span> <span class="pu">${u}</span>${packText(p,st)?` <span class="pk">${esc(packText(p,st))}</span>`:""} ${Number(p.minStock)>0?`<span class="pm">(Min: ${nf(p.minStock)} ${u})</span>`:""}</div><div class="pp num">${lp?`Birim: ${tl(lp)}/${u}`:"Fiyat girilmedi"}</div></div>
     <div class="pbtns"><button class="plus" data-act="plus" data-id="${p.id}">+${nf(step)} ${u}</button><button class="minus" data-act="minus" data-id="${p.id}">−${nf(step)} ${u}</button><button data-act="editProduct" data-id="${p.id}" aria-label="${esc(p.name)} ürününü düzenle">✎</button></div></article>`;
 }
 function productEditor(){
@@ -736,7 +744,8 @@ function productEditor(){
       <label class="f">Uygulama şekli<select data-f="p.method"><option value="">Belirtilmedi</option><option value="damlama" ${p.method==="damlama"?"selected":""}>Damlamadan</option><option value="yaprak" ${p.method==="yaprak"?"selected":""}>Yapraktan</option></select></label>
       <label class="f">Tank uyumluluk grubu<select data-f="p.group"><option value="">Yok</option><option value="A" ${p.group==="A"?"selected":""}>Grup A (kalsiyum, demir)</option><option value="B" ${p.group==="B"?"selected":""}>Grup B (fosfor, sülfat, üre, potasyum)</option></select><span class="h">A ile B aynı gün verilmez</span></label>
       <label class="f">Kritik stok seviyesi<input type="number" inputmode="decimal" min="0" step="any" data-f="p.minStock" value="${esc(p.minStock)}"><span class="h">Stok bu miktara inince uyarır</span></label>
-      <label class="f">Hızlı buton miktarı<input type="number" inputmode="decimal" min="0" step="any" data-f="p.step" value="${esc(p.step)}"><span class="h">Karttaki + / − butonları, örn. bir çuval 25 kg</span></label>
+      <label class="f">Ambalaj türü<select data-f="p.packName">${PACKS.map(x=>`<option ${packOf(p)===x?"selected":""}>${x}</option>`).join("")}</select></label>
+      <label class="f">1 ${esc(packOf(p))} kaç ${esc(p.unit||"kg")}<input type="number" inputmode="decimal" min="0" step="any" data-f="p.step" value="${esc(p.step)}"><span class="h">Örn. 25. Adet sayısı ve + / − butonları buna göre</span></label>
       <label class="f">Hasat öncesi bekleme (gün)<input type="number" inputmode="numeric" min="0" step="1" data-f="p.phi" value="${esc(p.phi)}"><span class="h">İlaç etiketinde yazar</span></label>
       <label class="f">Raf / konum<input type="text" list="raflar" data-f="p.location" value="${esc(p.location)}" placeholder="Örn. 1. kat"><datalist id="raflar"><option value="1. Kat (Taban – ağır çuvallar)"><option value="2. Kat (Orta – sıvı bidonlar)"><option value="3. Kat (Üst – iz elementler)"></datalist></label>
       <label class="f full">Not<input type="text" data-f="p.note" value="${esc(p.note)}" placeholder="Doz, hangi zararlı için…"></label>
@@ -1335,13 +1344,14 @@ function setField(path,val){
   const obj=S[parts[0]]; obj[parts[1]]=val;
 }
 view.addEventListener("input",e=>{ const f=e.target.dataset&&e.target.dataset.f; if(!f) return; setField(f,e.target.value);
-  if(f.startsWith("k.")||f.startsWith("h.")){ softRefresh(); } });
+  if(f.startsWith("k.")||f.startsWith("h.")){ softRefresh(); }
+  if(f==="q.adet"){ const p=prod(S.q.productId), a=num(e.target.value); if(p&&a>0){ S.q.qty=String(Math.round(a*stepOf(p)*1000)/1000); const el=view.querySelector('[data-f="q.qty"]'); if(el) el.value=S.q.qty; } } });
 view.addEventListener("change",e=>{
   const pid=e.target.dataset&&e.target.dataset.plan;
   if(pid){ const sid=S.pl.sec, all={...plans()}, sp={...(all[sid]||{})}; const arr=Array.isArray(sp[pid])?[...sp[pid]]:Array(12).fill(0);
     arr[S.pl.month]=Math.max(0,num(e.target.value)||0); sp[pid]=arr; all[sid]=sp; S.settings={...S.settings,plans:all}; savePlans().then(ok=>{ if(ok) toast("Plan kaydedildi"); }); return; }
   const f=e.target.dataset&&e.target.dataset.f; if(!f) return; setField(f,e.target.value);
-  if(e.target.tagName==="SELECT"){ if(f==="k.productId") S.err={}; if(f.startsWith("rp.")) S.rp.url=""; if(f==="rp.type") S.rp.sub=""; if(f==="q.productId"){ const lp=lastPrice(S.q.productId); S.q.price= lp?String(Math.round(lp*100)/100):""; S.err={}; } render(); } });
+  if(e.target.tagName==="SELECT"){ if(f==="k.productId") S.err={}; if(f.startsWith("rp.")) S.rp.url=""; if(f==="rp.type") S.rp.sub=""; if(f==="q.productId"){ S.q.adet=""; S.q.qty=""; const lp=lastPrice(S.q.productId); S.q.price= lp?String(Math.round(lp*100)/100):""; S.err={}; } render(); } });
 function softRefresh(){
   // Yazarken girişlere dokunmadan yalnızca sonuç/uyarı alanını yenile
   const id = S.view==="hesap" ? "hres" : S.view==="kayit" ? "knotes" : null; if(!id) return;
@@ -1444,7 +1454,7 @@ async function saveProduct(){
   if(!String(p.name).trim()){ S.err.pname="Ürün adını yazın."; render(); return; }
   const obj={id:p.id||newId("product"),name:String(p.name).trim(),type:p.type,unit:p.unit,
     minStock: num(p.minStock)>0?num(p.minStock):0, phi: num(p.phi)>0?Math.round(num(p.phi)):0, note:String(p.note||"").trim(),
-    step: num(p.step)>0?num(p.step):25, location:String(p.location||"").trim(),
+    step: num(p.step)>0?num(p.step):25, packName: PACKS.includes(p.packName)?p.packName:"adet", location:String(p.location||"").trim(),
     method:p.method||"", group:p.group||"", mnotes:p.mnotes||{}, refPrice:Number(p.refPrice)||0,
     brand:String(p.brand||"").trim(), active:String(p.active||"").trim(), sub:subOk(p.type,p.sub)};
   if(await write("product","set",obj)){ S.p=null; toast("Ürün kaydedildi"); render(); }
@@ -1502,11 +1512,11 @@ async function saveMove(){
 async function quickAdd(){
   const q=S.q, p=prod(q.productId); S.err={};
   if(!p) S.err.qproduct="Ürün seçin.";
-  const qty=num(q.qty); if(!(qty>0)) S.err.qqty="Miktarı girin.";
+  const ad=num(q.adet), qty= ad>0&&p ? Math.round(ad*stepOf(p)*1000)/1000 : num(q.qty); if(!(qty>0)) S.err.qqty="Adet ya da miktar girin.";
   if(Object.keys(S.err).length){ render(); return; }
   const price=num(q.price)>0?num(q.price):0;
   if(await write("move","set",{id:newId("move"),kind:"giris",productId:p.id,qty,total:Math.round(qty*price*100)/100,supplier:"",date:today(),note:"",created:new Date().toISOString()})){
-    S.q={productId:"",qty:"",price:""}; toast("Stoğa eklendi: "+nf(qty)+" "+p.unit+" "+p.name); render(); }
+    S.q={productId:"",qty:"",price:"",adet:""}; toast("Stoğa eklendi: "+nf(qty)+" "+p.unit+" "+p.name); render(); }
 }
 async function exportBackup(){
   let photos=S.photos;
