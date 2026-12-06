@@ -381,7 +381,7 @@ const S = {
   rp:{type:"gubre",sub:"",year:String(new Date().getFullYear()),month:"hepsi",sec:"hepsi",url:"",busy:false}, // PDF rapor
   q:{productId:"",qty:"",price:""}, // depo hızlı giriş
   restore:null,
-  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false,rec:false,newTask:"",tm:"t5",cbP:"",cbK:""}, locd:null,
+  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false,rec:false,newTask:"",tm:"t5",cbP:"",cbK:"",addP:"",extra:[]}, locd:null,
   h:{mode:"alan",basis:"donum",productId:"",dose:"",trees:"",sections:[],tank:"",tanks:"1",doseUnit:"ml"},
   p:null, // ürün düzenleyici taslağı
   sec:null, // bölüm düzenleyici taslağı
@@ -1423,8 +1423,12 @@ function vPlan(){
       <p class="muted" style="font-size:.82rem;margin:8px 0 0">Tutar son alış fiyatıyla, yoksa planınızdaki ton fiyatıyla hesaplanır. Fiyatı olmayan ürünler toplama girmez.</p>`; }
   } else {
     h+=monthChips(m)+`<p class="sub" style="margin-top:0">${esc(sec.name)} için ${MONTHS_FULL[m]} ayında atılacak toplam miktarları yazın. Değişiklik kutudan çıkınca kaydedilir.</p>`;
-    h+= sorted.length?`<div class="list">${sorted.map(p=>`<div class="item"><div class="main"><div class="t">${esc(p.name)}</div><div class="s">${tags(p)}</div></div>
+    const inPl=p=>((plans()[sid]||{})[p.id]||[]).some(v=>Number(v)>0), shown=sorted.filter(p=>stockOf(p.id)>0||inPl(p)||(S.pl.extra||[]).includes(p.id)), rest=sorted.filter(p=>!shown.includes(p)&&p.type!=="diger");
+    h+=`<p class="muted" style="font-size:.82rem;margin:-4px 0 10px">Depoda olan ve bu bahçenin planında bulunan ürünler listelenir.</p>`;
+    h+= shown.length?`<div class="list">${shown.map(p=>`<div class="item"><div class="main"><div class="t">${esc(p.name)}</div><div class="s">${tags(p)} <span class="${stockOf(p.id)>0?"muted":"low"}">depoda ${nf(stockOf(p.id))} ${esc(p.unit)}</span></div></div>
       <div class="r" style="flex-direction:row;align-items:center;gap:8px"><input type="number" inputmode="decimal" min="0" step="any" style="width:110px;text-align:right" data-plan="${p.id}" value="${planQty(sid,p.id,m)||""}" aria-label="${esc(p.name)} ${MONTHS_FULL[m]} planı"><span class="pu">${esc(p.unit)}</span></div></div>`).join("")}</div>`:`<p class="muted">Depoda ürün yok.</p>`;
+    h+=`<div class="pnote"><b>Stokta olmayan ürün ekle</b><div class="row" style="margin-top:8px;flex-wrap:nowrap;gap:8px"><select data-f="pl.addP" aria-label="Stokta olmayan ürün"><option value="">Ürün seçin</option>${rest.map(p=>`<option value="${p.id}" ${S.pl.addP===p.id?"selected":""}>${esc(p.name)}</option>`).join("")}</select><button class="btn" data-act="plAddP">Ekle</button></div>
+      <div class="muted" style="font-size:.82rem;margin-top:6px">Ürün listeye eklenir, miktarını yazınca plana girer. Listede hiç olmayan yeni bir ürün için önce <a href="#stok">Depo</a>’dan ürünü ekleyin.</div></div>`;
     h+=`<div class="row" style="margin-top:14px">${hasPlan(sid)?(S.pl.confirm?`<button class="btn danger" data-act="plClearGo">Silmeyi onayla</button><button class="btn" data-act="plClearNo">Vazgeç</button>`:`<button class="btn danger" data-act="plClear">Bu bahçenin planını sil</button>`):""}</div>`;
     if(!hasPlan(sid)) h+=loader();
     h+=`<div style="margin-top:14px">${recBlock(sid)}</div>`;
@@ -2227,6 +2231,7 @@ document.addEventListener("click",async e=>{
       if(await saveTaskCfg(sid,{...c,hide:c.hide||[],add:[...(c.add||[]),{key:"o"+uid().slice(0,8),m:S.pl.month,k:"is",t:txt}]})){ S.pl.newTask=""; toast("İş eklendi"); } render(); break; }
     case "plRecAsk": S.pl.rec=true; render(); break;
     case "plTm": S.pl.tm=b.dataset.v; render(); break;
+    case "plAddP": { if(!S.pl.addP){ toast("Önce ürün seçin"); break; } S.pl.extra=[...new Set([...(S.pl.extra||[]),S.pl.addP])]; S.pl.addP=""; toast("Ürün listeye eklendi, miktarını yazın"); render(); break; }
     case "cbAdd": { const sid=S.pl.sec, pid=S.pl.cbP, v=num(S.pl.cbK); if(!pid){ toast("Önce ürün seçin"); break; } if(!(v>0)){ toast("Miktarı yazın"); break; }
       const all={...(S.settings.cubuk||{})}; all[sid]={...(all[sid]||{}),[pid]:v};
       if(await write("settings","set",{...S.settings,cubuk:all})){ S.pl.cbP=""; S.pl.cbK=""; } render(); break; }
