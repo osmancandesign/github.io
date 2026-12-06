@@ -316,7 +316,7 @@ const FUEL_WORKS = ["Sürüm","Çapa / frezeleme","İlaçlama","Gübre taşıma"
 const isFuel = p => !!p && p.sub==="yakit";
 const cropOf = e => e.crop || "Fıstık";
 const VARIETIES = {"Fıstık":["Siirt","Kırmızı","Ohadi","Uzun","Halebi","Kerman","Atlı (erkek)"],"Zeytin":["Gemlik","Ayvalık","Memecik","Nizip Yağlık","Kilis Yağlık","Halhalı","Domat"],"Diğer":[]};
-const TARGETS = ["Psilla (karazenk)","Kırmızı örümcek","Fıstık göz kurdu","Fıstık içkurdu","Septoria (yaprak lekesi)","Botrytis (kurşuni küf)","Alternaria","Kabuklu bit","Yaprak biti","Zeytin sineği","Halkalı leke (zeytin)"];
+const TARGETS = ["Antepfıstığı psillidi (pisilla)","Karazenk (Septoria yaprak lekesi)","Dal güvesi","Göz kurdu","Meyve iç güvesi","Meyve iç kurdu","Karagöz kurdu","Kabuklu bit","Kırmızı örümcek","Botrytis (kurşuni küf)","Alternaria","Yaprak biti","Zeytin sineği","Halkalı leke (zeytin)"];
 const WORKS = ["Sürüm","Çapa","Budama","Aşı","Gübreleme","İlaçlama","Sulama","Hasat","Fidan dikimi","Toplama / temizlik","Diğer"];
 const WINDS = ["Yok","Hafif","Orta","Kuvvetli"];
 const SOIL = [["ph","pH",""],["ec","EC","dS/m"],["kirec","Kireç","%"],["om","Organik madde","%"],["p","Fosfor (P)","ppm"],["k","Potasyum (K)","ppm"],["fe","Demir (Fe)","ppm"],["zn","Çinko (Zn)","ppm"],["b","Bor (B)","ppm"],["mn","Mangan (Mn)","ppm"]];
@@ -822,7 +822,7 @@ function vKayit(){
     } else if(k.kind==="uygulama"){
       h+=secChips(false)+`
         ${isFuel(p)?`<label class="f full">Yapılan iş<select data-f="k.fwork">${FUEL_WORKS.map(w=>`<option ${k.fwork===w?"selected":""}>${w}</option>`).join("")}</select></label>`:""}
-        ${p&&p.type==="ilac"?`<label class="f full">Hedef zararlı / hastalık<input type="text" list="tgtK" data-f="k.target" value="${esc(k.target)}" placeholder="Örn. Psilla">${dl("tgtK",TARGETS)}<span class="h">İlaç kayıt defterine yazılır</span></label>`:""}
+        ${p&&p.type==="ilac"?`<label class="f full">Hedef zararlı / hastalık<input type="text" list="tgtK" data-f="k.target" value="${esc(k.target)}" placeholder="Örn. Pisilla, karazenk">${dl("tgtK",TARGETS)}<span class="h">İlaç kayıt defterine yazılır</span></label>`:""}
         ${fracChips()}${packF("qty")}
         <label class="f">Toplam kullanılan miktar${u?` (${esc(u)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="k.qty" value="${esc(k.qty)}"><span class="h">Seçili bahçelerin hepsi için toplam</span>${errH("qty")}</label>
         ${dateF}`;
