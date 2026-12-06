@@ -9,7 +9,7 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#F1F8F9",
+ "background_color": "#FFFFFF",
  "theme_color": "#0295A9",
  "categories": [
   "productivity",
