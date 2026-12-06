@@ -271,6 +271,28 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pbtns button[data-act=editProduct]{white-space:nowrap}
 textarea[data-f]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);resize:vertical}
 .pk{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:5px;background:var(--pist-soft);color:var(--pist-deep);font-size:.8rem;font-weight:600;white-space:nowrap}
+.wx{border:1px solid var(--line);border-radius:7px;padding:12px;margin-bottom:14px}
+.wxd{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.wxc{border:1px solid var(--line);border-left:4px solid var(--pist);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:2px;font-size:.8rem}
+.wxc b{font-size:.85rem}.wxc .wxi{font-size:1.3rem;line-height:1.2}
+.wxc.no{border-left-color:var(--hull);background:var(--hull-soft)}
+.wxc .wxv{font-weight:800;color:var(--pist-deep);margin-top:2px}.wxc.no .wxv{color:var(--hull)}
+.wxc small{color:var(--muted);font-size:.74rem}
+.tasks{border:1px solid var(--line);border-radius:7px;padding:12px}
+.task{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--sep)}
+.task:first-of-type{border-top:0}
+.tchk{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-width:0;flex:1}
+.tchk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pist-deep)}
+.tchk>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.task .tt{font-weight:700}.task.done .tt{text-decoration:line-through;color:var(--muted)}
+.task .tm{font-size:.78rem}.task .st{white-space:normal;align-self:flex-start}
+.tdel{border:0;background:none;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer;min-width:36px;min-height:36px;border-radius:6px;flex:none}
+.tdel:hover{color:var(--hull);background:var(--hull-soft)}
+h4.gh{font-size:.92rem;margin:14px 0 8px;font-weight:800;color:var(--pist-deep)}
+.locrow{border-top:1px solid var(--sep);padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.locrow:first-of-type{border-top:0}
+.locin{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+@media (max-width:560px){.locin{grid-template-columns:1fr 1fr}.locin label:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -357,7 +379,7 @@ const S = {
   rp:{type:"gubre",sub:"",year:String(new Date().getFullYear()),month:"hepsi",sec:"hepsi",url:"",busy:false}, // PDF rapor
   q:{productId:"",qty:"",price:""}, // depo hızlı giriş
   restore:null,
-  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false},
+  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false,rec:false,newTask:""}, locd:null,
   h:{mode:"alan",basis:"donum",productId:"",dose:"",trees:"",sections:[],tank:"",tanks:"1",doseUnit:"ml"},
   p:null, // ürün düzenleyici taslağı
   sec:null, // bölüm düzenleyici taslağı
@@ -1043,12 +1065,210 @@ async function copyPlan(from,to){
   S.settings={...S.settings,plans:{...plans(),[to]:plan}};
   if(await savePlans()){ toast("Plan kopyalandı"); render(); }
 }
+/* ---------- yıllık iş takvimi ---------- */
+// m: 0 = Ocak. k: is (bahçe işi), ilac (ilaçlama), kontrol. spray: hava şartına bakılır. oil: don riski de önemli. soil: ıslak toprakta yapılmaz. p: ilgili ürün adları
+const TASKS = [
+ {key:"budama1",m:0,k:"is",t:"Budama (kuru ve iç içe dalları al)"},
+ {key:"fidan1",m:0,k:"is",t:"Fidan dikimi"},
+ {key:"traktor1",m:0,k:"is",t:"Traktör bakımı"},
+ {key:"gozkurdu1",m:0,k:"kontrol",t:"Gözkurdu yumurta paketlerini dalda ezme"},
+ {key:"surum1",m:1,k:"is",t:"1. sürüm (toprak tava gelince, taç altında sığ)",soil:1},
+ {key:"fidan2",m:1,k:"is",t:"Fidan dikimi"},
+ {key:"budamaart",m:1,k:"is",t:"Budama artıklarını toplama"},
+ {key:"kislikyag",m:1,k:"ilac",t:"Kışlık yağ: göz patlamadan, don olmayan güneşli günde (kabuklu bit, kışlayan psilla)",spray:1,oil:1,p:["Script (Kışlık Yağ)","Kışlık Yağ","Kışlık yağ (mineral yağ)"]},
+ {key:"surum2",m:2,k:"is",t:"2. sürüm",soil:1},
+ {key:"ot1",m:2,k:"is",t:"İlk ot temizliği"},
+ {key:"fidan3",m:2,k:"is",t:"Fidan dikiminin son ayı"},
+ {key:"psillakis",m:2,k:"kontrol",t:"Psilla: ılık günlerde kışlaktan çıkan erginleri kontrol et"},
+ {key:"surum34",m:3,k:"is",t:"3. ve 4. sürüm (köklere zarar vermeden)",soil:1},
+ {key:"ot2",m:3,k:"is",t:"Ot mücadelesi"},
+ {key:"pic1",m:3,k:"is",t:"Fidanlarda piç temizliği ve şekil verme"},
+ {key:"capa1",m:3,k:"is",t:"1. çapa (fidan dipleri)",soil:1},
+ {key:"gozkurdu2",m:3,k:"kontrol",t:"Gözkurdu: göz patlarken larva kümelerini kontrol et"},
+ {key:"cicek",m:3,k:"kontrol",t:"Tam çiçekte ilaç ve yapraktan gübre atma"},
+ {key:"asi",m:4,k:"is",t:"Tekin fidanlara aşı"},
+ {key:"surum56",m:4,k:"is",t:"5. ve 6. sürüm",soil:1},
+ {key:"capa2",m:4,k:"is",t:"2. çapa",soil:1},
+ {key:"karazenk1",m:4,k:"ilac",t:"Karazenk 1. ilaçlama: meyve buğday tanesi iriliğinde",spray:1,p:["Lusen SC 500"]},
+ {key:"karazenk2",m:4,k:"ilac",t:"Karazenk 2. ilaçlama: 1. ilaçlamadan 15–17 gün sonra",spray:1,p:["Lusen SC 500"]},
+ {key:"psillasay",m:4,k:"kontrol",t:"Psilla: ayın ortasından itibaren haftada bir say"},
+ {key:"dipkurdu1",m:4,k:"kontrol",t:"Dipkurdu: kök boğazını kontrol et, gerekirse 15–20 Mayıs ilaçlama"},
+ {key:"asibag",m:5,k:"is",t:"Aşı bağı ve piç kontrolü"},
+ {key:"surum7",m:5,k:"is",t:"7. sürüm",soil:1},
+ {key:"psillaesik",m:5,k:"ilac",t:"Psilla eşiği aşılırsa tek ilaçlama",spray:1},
+ {key:"yazlikyag",m:5,k:"ilac",t:"Yazlık yağ (gerekirse): serin saatlerde, 32 °C altında",spray:1,oil:1,p:["Yazlık yağ (parafinik)"]},
+ {key:"sulama",m:6,k:"is",t:"İç dolumu: sulama aksamasın"},
+ {key:"capa3",m:6,k:"is",t:"3. çapa",soil:1},
+ {key:"yaprakanaliz",m:6,k:"is",t:"Yaprak analizi için numune al"},
+ {key:"dipkurdu2",m:6,k:"kontrol",t:"Dipkurdu: 15 Temmuzdan sonra kontrol; zorunlu değilse ilaç atma"},
+ {key:"hasathaz",m:7,k:"is",t:"Hasat hazırlığı: işçi, çuval, kurutma alanı"},
+ {key:"bekleme",m:7,k:"kontrol",t:"Son ilaçların hasat öncesi bekleme sürelerini kontrol et"},
+ {key:"hasat",m:8,k:"is",t:"Hasat"},
+ {key:"capa4",m:8,k:"is",t:"4. çapa",soil:1},
+ {key:"toplama",m:8,k:"is",t:"Yerde ve ağaçta kalan meyveleri topla (içkurdu)"},
+ {key:"surum89",m:9,k:"is",t:"8. ve 9. sürüm",soil:1},
+ {key:"cukur",m:9,k:"is",t:"Fidan çukurlarını hazırla"},
+ {key:"topraknaliz",m:9,k:"is",t:"Toprak analizi için numune al"},
+ {key:"budama2",m:10,k:"is",t:"Budama başlar"},
+ {key:"surum10",m:10,k:"is",t:"10. sürüm",soil:1},
+ {key:"fidan4",m:10,k:"is",t:"Fidan dikimi"},
+ {key:"yaprakgom",m:10,k:"is",t:"Dökülen yaprakları topla ya da göm (karazenk kaynağı)"},
+ {key:"bakir",m:10,k:"ilac",t:"Bakırlı ilaç (gerekirse, yapraklar döküldükten sonra)",spray:1,p:["Bakır Oksiklorit"]},
+ {key:"budama3",m:11,k:"is",t:"Budama"},
+ {key:"fidan5",m:11,k:"is",t:"Fidan dikimi"},
+ {key:"gozkurdu3",m:11,k:"kontrol",t:"Gözkurdu yumurta paketlerini dalda ezme"},
+ {key:"yilplan",m:11,k:"is",t:"Gelecek yılın planı, stok ve borç kontrolü"}
+];
+const TASK_KIND = {is:"Bahçe işi",ilac:"İlaçlama",kontrol:"Kontrol"};
+const taskCfg = sid => ((S.settings.tasks||{})[sid]) || {add:[],hide:[]};
+function monthTasks(sid,m){
+  const c=taskCfg(sid), hide=c.hide||[];
+  return [...TASKS.filter(t=>t.m===m&&!hide.includes(t.key)), ...(c.add||[]).filter(t=>t.m===m).map(t=>({...t,own:1}))];
+}
+const hiddenCount = (sid,m) => TASKS.filter(t=>t.m===m&&(taskCfg(sid).hide||[]).includes(t.key)).length;
+const taskDone = (sid,key,y) => (((S.settings.taskDone||{})[y]||{})[sid]||{})[key]||"";
+async function saveTaskCfg(sid,c){ return write("settings","set",{...S.settings,tasks:{...(S.settings.tasks||{}),[sid]:c}}); }
+async function setTaskDone(sid,key,y,val){
+  const all={...(S.settings.taskDone||{})}, yr={...(all[y]||{})}, s={...(yr[sid]||{})};
+  if(val) s[key]=val; else delete s[key];
+  yr[sid]=s; all[y]=yr; return write("settings","set",{...S.settings,taskDone:all});
+}
+function taskProd(t){ for(const n of (t.p||[])){ const p=S.products.find(x=>x.name.toLocaleLowerCase("tr")===n.toLocaleLowerCase("tr")); if(p) return p; } return null; }
+
+/* ---------- hava durumu (Open-Meteo, anahtar gerektirmez) ---------- */
+const DEF_LOC = {lat:37.0097,lon:37.7946,name:"Nizip"};
+const locOf = sid => { const l=(S.settings.loc||{})[sid]; return l&&isFinite(Number(l.lat))&&isFinite(Number(l.lon))&&String(l.lat)!==""&&String(l.lon)!=="" ? {lat:Number(l.lat),lon:Number(l.lon),name:l.name||""} : {...DEF_LOC,def:1}; };
+const WX = {}; // anahtar: "lat,lon"
+const WX_KEY = LOCAL_KEY+"-wx";
+let wxLoaded = false;
+function wxKey(l){ return l.lat.toFixed(3)+","+l.lon.toFixed(3); }
+function wxLoadCache(){ try{ const o=JSON.parse(localStorage.getItem(WX_KEY)||"{}"); Object.entries(o).forEach(([k,v])=>{ if(!WX[k]) WX[k]=v; }); }catch(e){} }
+function wxSaveCache(){ try{ const o={}; Object.entries(WX).forEach(([k,v])=>{ if(v&&v.days) o[k]={at:v.at,days:v.days}; }); localStorage.setItem(WX_KEY,JSON.stringify(o)); }catch(e){} }
+async function wxFetch(l){
+  const k=wxKey(l), c=WX[k];
+  if(c&&(c.busy||(c.days&&Date.now()-c.at<3*3600e3)||(c.err&&Date.now()-c.at<5*60e3))) return;
+  WX[k]={...(c||{}),busy:1,err:""};
+  try{
+    const u="https://api.open-meteo.com/v1/forecast?latitude="+l.lat+"&longitude="+l.lon+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FIstanbul&forecast_days=7";
+    const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),15000);
+    const r=await fetch(u,{signal:ctl.signal}); clearTimeout(tm);
+    if(!r.ok) throw new Error("http");
+    const d=(await r.json()).daily;
+    const days=d.time.map((t,i)=>({date:t,code:d.weather_code[i],tmax:d.temperature_2m_max[i],tmin:d.temperature_2m_min[i],rain:d.precipitation_sum[i]||0,prob:d.precipitation_probability_max[i]==null?null:d.precipitation_probability_max[i],wind:d.wind_speed_10m_max[i]||0}));
+    WX[k]={at:Date.now(),days}; wxSaveCache();
+  }catch(e){ WX[k]={...(WX[k]||{}),busy:0,err:"Hava durumu alınamadı",at:Date.now()}; }
+  requestRender();
+}
+// Bir günün ilaçlama / yapraktan uygulama için durumu
+function sprayDay(days,i,oil){
+  const d=days[i], n=days[i+1], why=[]; let ok=true;
+  if(d.rain>=1||(d.prob!=null&&d.prob>=60)){ ok=false; why.push("yağmur"); }
+  else if(n&&(n.rain>=2||(n.prob!=null&&n.prob>=70))){ ok=false; why.push("ertesi gün yağmur, ilaç yıkanır"); }
+  if(d.wind>=20){ ok=false; why.push("rüzgâr "+Math.round(d.wind)+" km/sa"); }
+  if(oil&&d.tmin<=2){ ok=false; why.push("don riski"); }
+  if(ok&&d.tmax>=32) why.push("sıcak: sabah erken ya da akşam");
+  return {ok,why};
+}
+function soilDay(days,i){
+  const prev=days[i-1], d=days[i];
+  if(d.rain>=10||(prev&&prev.rain>=10)) return {ok:false,why:["toprak çamur olabilir"]};
+  return {ok:true,why:[]};
+}
+const DAYN=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+const dayLbl = s => { const [y,m,d]=s.split("-").map(Number); return DAYN[new Date(Date.UTC(y,m-1,d)).getUTCDay()]+" "+d+" "+MONTHS[m-1]; };
+function wxIcon(c){ return c>=95?"⛈":c>=71&&c<=86?"❄":c>=51?"🌧":c>=45?"🌫":c>=3?"☁":c>=1?"⛅":"☀"; }
+function firstOk(days,fn){ for(let i=0;i<days.length;i++){ if(days[i].date<today()) continue; if(fn(i).ok) return days[i]; } return null; }
+function wxBlock(sid,m){
+  if(m!==new Date().getMonth()) return "";
+  if(!wxLoaded){ wxLoaded=true; wxLoadCache(); }
+  const l=locOf(sid), k=wxKey(l), w=WX[k];
+  if(!w||(!w.days&&!w.err)) { wxFetch(l); return `<div class="wx"><p class="muted" style="margin:0">Hava durumu alınıyor…</p></div>`; }
+  if(!w.days) return `<div class="wx"><div class="row space"><span class="muted">${esc(w.err||"Hava durumu alınamadı")}. İnternet bağlantısını kontrol edin.</span><button class="btn small" data-act="wxRetry">Tekrar dene</button></div></div>`;
+  if(Date.now()-w.at>3*3600e3) wxFetch(l);
+  const days=w.days.filter(d=>d.date>=today());
+  if(!days.length) return "";
+  return `<div class="wx"><div class="row space" style="margin-bottom:8px"><h3 style="margin:0">Önümüzdeki günler</h3><span class="muted" style="font-size:.78rem">${esc(l.name||"Bahçe konumu")}${l.def?" (varsayılan)":""}</span></div>
+    <div class="wxd">${days.map((d,i)=>{ const s=sprayDay(days,i,false);
+      return `<div class="wxc ${s.ok?"ok":"no"}"><b>${dayLbl(d.date)}</b><span class="wxi" aria-hidden="true">${wxIcon(d.code)}</span>
+        <span class="num">${Math.round(d.tmax)}° / ${Math.round(d.tmin)}°</span>
+        <span class="num">${d.rain>=0.1?nf(d.rain,1)+" mm":"Yağış yok"}${d.prob!=null&&d.prob>=20?" · %"+d.prob:""}</span>
+        <span class="num">Rüzgâr ${Math.round(d.wind)} km/sa</span>
+        <span class="wxv">${s.ok?"İlaçlamaya uygun":"Uygun değil"}</span>${s.why.length?`<small>${esc(s.why.join(", "))}</small>`:""}</div>`; }).join("")}</div>
+    <p class="muted" style="font-size:.78rem;margin:8px 0 0">İlaç ve yapraktan gübre için: yağmur, ertesi gün yağmur ya da 20 km/sa üstü rüzgâr varsa uygun değil sayılır. Kaynak: Open-Meteo.</p></div>`;
+}
+function taskWx(sid,t,m){
+  if(m!==new Date().getMonth()||!(t.spray||t.soil)) return "";
+  const w=WX[wxKey(locOf(sid))]; if(!w||!w.days) return "";
+  const days=w.days.filter(d=>d.date>=today()); if(!days.length) return "";
+  const fn=i=>t.spray?sprayDay(days,i,!!t.oil):soilDay(days,i), now=fn(0), f=firstOk(days,fn);
+  if(now.ok) return `<span class="st ok">Bugün uygun${now.why.length?" · "+esc(now.why.join(", ")):""}</span>`;
+  return `<span class="st wait">Bugün değil: ${esc(now.why.join(", "))}${f?` · ilk uygun gün ${dayLbl(f.date)}`:" · 7 gün içinde uygun gün yok, ertele"}</span>`;
+}
+function tasksBlock(sid,m,y){
+  const list=monthTasks(sid,m), hid=hiddenCount(sid,m), done=list.filter(t=>taskDone(sid,t.key,y)).length;
+  return `<div class="tasks"><div class="row space" style="margin-bottom:6px"><h3 style="margin:0">${MONTHS_FULL[m]} işleri</h3><span class="muted" style="font-size:.82rem">${done} / ${list.length} yapıldı</span></div>
+    ${list.length?list.map(t=>{ const dn=taskDone(sid,t.key,y), p=taskProd(t), st=p?stockOf(p.id):null;
+      return `<div class="task${dn?" done":""}"><label class="tchk"><input type="checkbox" data-act="tkDone" data-k="${esc(t.key)}" ${dn?"checked":""}><span><span class="tt">${esc(t.t)}</span>
+        <span class="tm"><span class="badge">${TASK_KIND[t.k]||"İş"}</span>${dn?` <span class="muted">${fmtDate(dn)} yapıldı</span>`:""}${p?` <span class="${st>0?"muted":"low"}">${esc(p.name)}: depoda ${nf(st)} ${esc(p.unit)}</span>`:""}</span>
+        ${dn?"":taskWx(sid,t,m)}</span></label>
+        <button class="tdel" data-act="tkHide" data-k="${esc(t.key)}" aria-label="${esc(t.t)} işini kaldır" title="Bu bahçeden kaldır">×</button></div>`; }).join(""):`<p class="muted">Bu ay için iş yok.</p>`}
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" data-f="pl.newTask" value="${esc(S.pl.newTask||"")}" placeholder="Bu bahçeye ${MONTHS_FULL[m]} işi ekle" aria-label="Yeni iş"><button class="btn" data-act="tkAdd">Ekle</button></div>
+    ${hid?`<button class="btn small" style="margin-top:8px" data-act="tkUnhide">Kaldırılan ${hid} varsayılan işi geri getir</button>`:""}</div>`;
+}
+
+/* ---------- önerilen plan (Acıçubuk 36 dönüm için hazırlandı, dönüme göre ölçeklenir) ---------- */
+const TEMPLATE2 = [
+ {n:["Amonyum Sülfat (21-0-0)","Amonyum sülfat (%21 N + %24 S)"],m:{2:150,3:150,4:150,5:150},mn:{2:"Şubat sonunda, gözler uyanmadan birkaç hafta önce.",5:"Azotun son büyük dozu."}},
+ {n:["Haifa MAP 12-61-0"],m:{3:150,4:150,10:100},mn:{3:"Kök gelişimi için fosfor; kalsiyumlu gübreyle aynı gün verilmez.",10:"Hasattan hemen sonra; gelecek yılın gözleri ve sonbahar kök büyümesi için."}},
+ {n:["Haifa UP Üre Fosfat 17,5-44"],m:{4:100},mn:{4:"Kalsiyumlu gübreyle aynı gün verilmez."}},
+ {n:["Üre","Üre (%46 N)"],m:{3:100,4:100,5:100,10:50},mn:{10:"Hasat sonrası düşük doz azot."}},
+ {n:["Nano Sulpho 800 Sıvı Kükürt"],m:{3:70,4:70},mn:{3:"Kireçli toprakta pH düşürür; mikoriza ile aynı sulamada verilmez."}},
+ {n:["Sıvı Hümik + Fulvik Asit","Hümik / fülvik asit (sıvı)"],m:{3:20,4:20,6:10},mn:{3:"Kök toparlama için ayrı sulamada, mikoriza ile birlikte.",6:"Yaz stresine girerken kökü destekler."}},
+ {n:["Mikoriza (MycoUp Activ)"],m:{3:20,4:20,6:10},mn:{3:"Kök toparlama için. Asit ve kükürtle aynı gün verilmez."}},
+ {n:["Haifa Micro Fe EDDHA %6","Demir Fe-EDDHA (%6)"],m:{3:9,5:7},mn:{3:"Grup A deposu; fosfatlı ve sülfatlı gübrelerden ayrı gün.",5:"Grup A deposu; ayrı gün."}},
+ {n:["Potasyum nitrat (13-0-46)"],m:{4:50,6:150,7:100,8:100},mn:{7:"İç dolumu: azotlu gübre verme, sadece potasyum."}},
+ {n:["Potasyum sülfat (0-0-50 + S)"],m:{5:150,6:150,7:200,8:150},mn:{7:"İç dolumu için en önemli ay."}},
+ {n:["Kalsiyum Nitrat (15.5-0-0+26.5 CaO)","Kalsiyum nitrat (15,5-0-0 + %26 CaO)"],m:{5:150,6:150},mn:{5:"Grup A; sülfatlı ve fosfatlı gübrelerden ayrı gün.",6:"Grup A; potasyumla aynı gün verilmez."}},
+ {n:["Bor (Etidot-67)","Bor (yapraktan, %20 B)"],m:{3:4,4:4,10:4},mn:{3:"Yapraktan, 100 lt suya 100 g. Fazlası zehirler.",4:"Çiçek öncesi; tam çiçekte atılmaz.",10:"Yapraklar dökülmeden."}},
+ {n:["Dutch Mix Çinko (Zn %35)"],m:{3:4,10:4},mn:{3:"Yapraktan. 100 lt suya 100 g varsayıldı; etiketteki dozu kontrol edin.",10:"Yapraklar dökülmeden; etiket dozunu kontrol edin."}},
+ {n:["MRT Agro Sıvı Organomineral 4-12-0 + Zn"],m:{4:10},mn:{4:"Yapraktan, çiçek öncesi. Etiket dozunu kontrol edin."}},
+ {n:["Isabion"],m:{5:10,6:10},mn:{5:"Yapraktan amino asit; etiket dozunu kontrol edin.",6:"Sıcak stresinde; serin saatlerde."}}
+];
+function findByNames(names){ for(const n of names){ const p=S.products.find(x=>x.name.toLocaleLowerCase("tr")===n.toLocaleLowerCase("tr")); if(p) return p; } return null; }
+const planNote = (sid,pid,m) => ((((S.settings.planNotes||{})[sid]||{})[pid]||{})[m+1]) || "";
+async function loadTemplate2(sid){
+  const sec=S.settings.sections.find(s=>s.id===sid); if(!sec) return;
+  const scale=Number(sec.dekar)>0?Number(sec.dekar)/36:1, plan={}, notes={}, miss=[];
+  for(const t of TEMPLATE2){
+    const p=findByNames(t.n); if(!p){ miss.push(t.n[0]); continue; }
+    const arr=Array(12).fill(0); Object.keys(t.m).forEach(k=>{ arr[Number(k)-1]=rnd(t.m[k]*scale); });
+    plan[p.id]=arr; if(t.mn) notes[p.id]={...t.mn};
+  }
+  const bak={...(S.settings.planBak||{})}; if(hasPlan(sid)) bak[sid]={plan:plans()[sid],notes:(S.settings.planNotes||{})[sid]||null,at:today()};
+  S.settings={...S.settings,plans:{...plans(),[sid]:plan},planNotes:{...(S.settings.planNotes||{}),[sid]:notes},planBak:bak};
+  S.pl.rec=false;
+  if(await savePlans()){ toast("Önerilen plan yüklendi: "+sec.name); if(miss.length) toast("Depoda bulunamayan ürün: "+miss.join(", ")); render(); }
+}
+async function undoTemplate2(sid){
+  const b=(S.settings.planBak||{})[sid]; if(!b) return;
+  const bak={...(S.settings.planBak||{})}; delete bak[sid];
+  const pn={...(S.settings.planNotes||{})}; if(b.notes) pn[sid]=b.notes; else delete pn[sid];
+  S.settings={...S.settings,plans:{...plans(),[sid]:b.plan},planNotes:pn,planBak:bak};
+  if(await savePlans()){ toast("Önceki plan geri getirildi"); render(); }
+}
+function recBlock(sid){
+  const sec=S.settings.sections.find(s=>s.id===sid)||{dekar:0}, bak=(S.settings.planBak||{})[sid];
+  return `<div class="pnote"><b>Önerilen güçlendirme planı</b><div class="muted" style="font-size:.85rem;margin-top:4px">Önce depodaki gübreler kullanılır; kök toparlama için hümik-fulvik ve mikoriza, iç dolumunda azotsuz potasyum, hasat sonrası beslenme içerir. Acıçubuk (36 dönüm) için hazırlandı; ${nf(sec.dekar,1)} dönüm için miktarlar ${nf((Number(sec.dekar)||36)/36,2)} ile çarpılır.</div>
+    <div class="row" style="margin-top:10px">${S.pl.rec?`<span class="muted" style="font-size:.85rem">${hasPlan(sid)?"Bu bahçenin şu anki planının yerine geçer. Eski plan saklanır, istersen geri dönersin.":"Bu bahçeye yüklenecek."}</span><button class="btn primary" data-act="plRecGo">Yükle</button><button class="btn" data-act="plRecNo">Vazgeç</button>`
+      :`<button class="btn" data-act="plRecAsk">Önerilen planı yükle</button>`}${bak?`<button class="btn" data-act="plUndo">Önceki plana dön (${fmtDate(bak.at)})</button>`:""}</div></div>`;
+}
+
 function planItem(p,sid,m,y){
   const pl=planQty(sid,p.id,m), ap=applied(sid,p.id,y,m), rem=Math.max(0,Math.round((pl-ap)*1000)/1000), u=esc(p.unit), st=stockOf(p.id);
-  const mn=(p.mnotes||{})[m+1];
+  const mn=planNote(sid,p.id,m)||(p.mnotes||{})[m+1], dk=Number((S.settings.sections.find(s=>s.id===sid)||{}).dekar)||0;
   return `<article class="pcard">
     <div class="row space" style="flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><div class="pn">${esc(p.name)}</div><div class="ps">${tags(p)}</div></div><span class="st ${rem>0?"wait":"ok"}">${rem>0?"Bekliyor":"Tamamlandı"}</span></div>
-    <div class="row space" style="align-items:flex-end"><div><span class="pq num">${nf(pl)}</span> <span class="pu">${u}</span> <span class="pm">planlanan</span></div><div class="pp num">Atılan: ${nf(ap,2)} ${u}</div></div>
+    <div class="row space" style="align-items:flex-end"><div><span class="pq num">${nf(pl)}</span> <span class="pu">${u}</span> <span class="pm">planlanan</span>${dk>0?`<div class="pm">Dekara ${nf(pl/dk,2)} ${u}</div>`:""}</div><div class="pp num">Atılan: ${nf(ap,2)} ${u}</div></div>
     <div class="pbar"><i style="width:${Math.min(100,Math.round(ap/pl*100))}%"></i></div>
     ${mn?`<div class="ps" style="font-size:.82rem">${esc(mn)}</div>`:""}
     ${rem>0?`<div class="ps">${st>=rem?`Depoda ${nf(st)} ${u} var`:`<span class="low">Depoda ${nf(st)} ${u} var, ${nf(rem-st,2)} ${u} eksik</span>`}</div>
@@ -1066,12 +1286,18 @@ function vPlan(){
     return `<div class="note ok" style="margin-top:0">Hazır plan, 36 dönüm için hazırladığınız gübre analizidir. ${esc(sec.name)} ${nf(sec.dekar,1)} dönüm olduğu için miktarlar ${nf((Number(sec.dekar)||36)/36,2)} ile çarpılır. Depoda olmayan ürünler eklenir.</div>
       <div class="row" style="margin-top:12px"><button class="btn primary" data-act="plLoad">Hazır planı yükle</button>${others.map(o=>`<button class="btn" data-act="plCopy" data-id="${o.id}">${esc(o.name)} planını kopyala</button>`).join("")}</div>`; };
   if(t==="ay"){
-    if(!hasPlan(sid)) h+=`<p class="muted">${esc(sec.name)} için henüz plan yok.</p>`+loader();
+    h+=monthChips(m)+wxBlock(sid,m)+tasksBlock(sid,m,y)+`<h3 style="margin:18px 0 8px">${MONTHS_FULL[m]} gübreleri</h3>`;
+    if(!hasPlan(sid)) h+=`<p class="muted">${esc(sec.name)} için henüz gübre planı yok.</p>`+loader()+`<div style="margin-top:14px">${recBlock(sid)}</div>`;
     else { const items=sorted.filter(p=>planQty(sid,p.id,m)>0);
-      const ga=items.filter(p=>p.group==="A"), gb=items.filter(p=>p.group==="B");
-      h+=monthChips(m);
-      if(ga.length&&gb.length) h+=`<div class="note warn" style="margin:0 0 12px">Aynı gün ve aynı tankta verilmez: <b>Grup A</b> (${ga.map(p=>esc(p.name)).join(", ")}) ile <b>Grup B</b> (${gb.map(p=>esc(p.name)).join(", ")}).</div>`;
-      h+= items.length?`<div class="cards">${items.map(p=>planItem(p,sid,m,y)).join("")}</div>`:`<p class="muted">${MONTHS_FULL[m]} ayı için planlanan uygulama yok.</p>`; }
+      const grp=[["damlama","Damladan"],["yaprak","Yapraktan"],["","Diğer (toprağa / belirtilmemiş)"]];
+      if(!items.length) h+=`<p class="muted">${MONTHS_FULL[m]} ayı için planlanan gübre yok.</p>`;
+      grp.forEach(([k,l])=>{ const g=items.filter(p=>(p.method==="damlama"||p.method==="yaprak"?p.method:"")===k); if(!g.length) return;
+        const ga=g.filter(p=>p.group==="A"), gb=g.filter(p=>p.group==="B");
+        h+=`<h4 class="gh">${l} <span class="muted">· ${g.length} ürün</span></h4>`;
+        if(k==="damlama"&&ga.length&&gb.length) h+=`<div class="note warn" style="margin:0 0 12px">Aynı gün ve aynı tankta verilmez: <b>Grup A</b> (${ga.map(p=>esc(p.name)).join(", ")}) ile <b>Grup B</b> (${gb.map(p=>esc(p.name)).join(", ")}).</div>`;
+        if(k==="yaprak") h+=`<p class="muted" style="font-size:.82rem;margin:-4px 0 10px">İlaçla aynı depoya koymadan önce kovada karıştırıp çökelti olup olmadığına bakın. Hava şartı için yukarıdaki günlere bakın.</p>`;
+        h+=`<div class="cards">${g.map(p=>planItem(p,sid,m,y)).join("")}</div>`; });
+      if(!((S.settings.planNotes||{})[sid])||(S.settings.planBak||{})[sid]) h+=`<div style="margin-top:14px">${recBlock(sid)}</div>`; }
   } else if(t==="yil"){
     if(!hasPlan(sid)) h+=`<p class="muted">${esc(sec.name)} için henüz plan yok.</p>`+loader();
     else { const rows=sorted.filter(p=>(plans()[sid]||{})[p.id]&&plans()[sid][p.id].some(v=>Number(v)>0));
@@ -1101,6 +1327,7 @@ function vPlan(){
       <div class="r" style="flex-direction:row;align-items:center;gap:8px"><input type="number" inputmode="decimal" min="0" step="any" style="width:110px;text-align:right" data-plan="${p.id}" value="${planQty(sid,p.id,m)||""}" aria-label="${esc(p.name)} ${MONTHS_FULL[m]} planı"><span class="pu">${esc(p.unit)}</span></div></div>`).join("")}</div>`:`<p class="muted">Depoda ürün yok.</p>`;
     h+=`<div class="row" style="margin-top:14px">${hasPlan(sid)?(S.pl.confirm?`<button class="btn danger" data-act="plClearGo">Silmeyi onayla</button><button class="btn" data-act="plClearNo">Vazgeç</button>`:`<button class="btn danger" data-act="plClear">Bu bahçenin planını sil</button>`):""}</div>`;
     if(!hasPlan(sid)) h+=loader();
+    h+=`<div style="margin-top:14px">${recBlock(sid)}</div>`;
   }
   return h+`</section>`;
 }
@@ -1517,7 +1744,18 @@ function vAyar(){
     <div class="row"><img src="${esc(logoSrc())}" alt="Logo" class="logoprev">${S.logo?"":`<span class="muted">Barak Pista logosu kullanılıyor. Başka bir logo yüklerseniz onun yerine geçer.</span>`}</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="logoPick">${S.logo?"Logoyu değiştir":"Başka logo yükle"}</button>${S.logo?`<button class="btn danger" data-act="logoDel">Barak Pista logosuna dön</button>`:""}</div></section>
   <section class="block"><h2>Bahçeler</h2><p class="sub" style="margin-top:0">${S.settings.sections.length} bahçe, toplam ${nf(S.settings.sections.reduce((a,s)=>a+(Number(s.dekar)||0),0),1)} dönüm.</p><button class="btn" data-act="goSecEdit">Bahçeleri düzenle</button></section>
+  ${locBlock()}
   <section class="block"><h2>Yedekleme</h2><p class="sub" style="margin-top:0">Ayda bir yedek indirip Drive’a ya da bilgisayara koymanızı öneririm.</p><div class="row">${backupButtons("btn small")}</div></section>`;
+}
+function locBlock(){
+  const d=S.locd||{};
+  return `<section class="block"><h2>Bahçe konumları</h2><p class="sub" style="margin-top:0">Gübre planındaki hava durumu bu konuma göre gelir. Boş bırakılan bahçe için Nizip kullanılır. Bahçedeyken “Bulunduğum yer” düğmesine basmanız yeterli.</p>
+    ${S.settings.sections.map(sc=>{ const cur={...((S.settings.loc||{})[sc.id]||{}),...(d[sc.id]||{})};
+      return `<div class="locrow"><b>${esc(sc.name)}</b><div class="locin"><label class="f">Enlem<input type="text" inputmode="decimal" data-f="loc.${sc.id}.lat" value="${esc(cur.lat==null?"":cur.lat)}" placeholder="37,0097"></label>
+        <label class="f">Boylam<input type="text" inputmode="decimal" data-f="loc.${sc.id}.lon" value="${esc(cur.lon==null?"":cur.lon)}" placeholder="37,7946"></label>
+        <label class="f">Yer adı<input type="text" data-f="loc.${sc.id}.name" value="${esc(cur.name||"")}" placeholder="Nizip"></label></div>
+        <div><button class="btn small" data-act="locHere" data-id="${sc.id}">Bulunduğum yer</button></div></div>`; }).join("")}
+    <div class="row" style="margin-top:12px"><button class="btn primary" data-act="locSave">Konumları kaydet</button></div></section>`;
 }
 async function handleLogo(file){
   try{
@@ -1736,6 +1974,7 @@ function setField(path,val){
   if(parts[0]==="ryear"){ S.ryear=val; render(); return; }
   if(parts[0]==="kcrop"||parts[0]==="ksec"){ S[parts[0]]=val; render(); return; }
   if(parts[0]==="labN"){ S.labN=val; return; }
+  if(parts[0]==="loc"){ S.locd=S.locd||{}; const o=S.locd[parts[1]]||(S.locd[parts[1]]={}); o[parts[2]]=val; return; }
   if(parts[0]==="sec"){ const s=S.sec[Number(parts[1])]; s[parts[2]]= parts[2]==="dekar"?val:val; return; }
   const obj=S[parts[0]]; obj[parts[1]]=val;
 }
@@ -1870,7 +2109,29 @@ document.addEventListener("click",async e=>{
       if(await write("settings","set",{...S.settings,sections:secs})){ S.sec=null; toast("Bahçeler kaydedildi"); setSync(); render(); } break; }
     case "csv": await exportCsv(); break;
     case "go": go(b.dataset.v); break;
-    case "plTab": S.pl.tab=b.dataset.v; S.pl.confirm=false; render(); break;
+    case "plTab": S.pl.tab=b.dataset.v; S.pl.confirm=false; S.pl.rec=false; render(); break;
+    case "tkDone": { const y=curY(); await setTaskDone(S.pl.sec,b.dataset.k,y,b.checked?today():""); render(); break; }
+    case "tkHide": { const sid=S.pl.sec, c=taskCfg(sid), k=b.dataset.k;
+      const nc = TASKS.some(t=>t.key===k) ? {...c,add:c.add||[],hide:[...new Set([...(c.hide||[]),k])]} : {...c,hide:c.hide||[],add:(c.add||[]).filter(t=>t.key!==k)};
+      if(await saveTaskCfg(sid,nc)) toast("İş bu bahçeden kaldırıldı"); render(); break; }
+    case "tkUnhide": { const sid=S.pl.sec, m=S.pl.month, c=taskCfg(sid);
+      if(await saveTaskCfg(sid,{...c,add:c.add||[],hide:(c.hide||[]).filter(k=>!TASKS.some(t=>t.key===k&&t.m===m))})) toast("Varsayılan işler geri geldi"); render(); break; }
+    case "tkAdd": { const sid=S.pl.sec, txt=String(S.pl.newTask||"").trim(); if(!txt){ toast("Önce işi yazın"); break; } const c=taskCfg(sid);
+      if(await saveTaskCfg(sid,{...c,hide:c.hide||[],add:[...(c.add||[]),{key:"o"+uid().slice(0,8),m:S.pl.month,k:"is",t:txt}]})){ S.pl.newTask=""; toast("İş eklendi"); } render(); break; }
+    case "plRecAsk": S.pl.rec=true; render(); break;
+    case "plRecNo": S.pl.rec=false; render(); break;
+    case "plRecGo": await loadTemplate2(S.pl.sec); break;
+    case "plUndo": await undoTemplate2(S.pl.sec); break;
+    case "wxRetry": { const l=locOf(S.pl.sec); delete WX[wxKey(l)]; render(); break; }
+    case "locHere": { const sid=b.dataset.id; if(!navigator.geolocation){ toast("Bu cihaz konum vermiyor"); break; }
+      toast("Konum alınıyor…"); navigator.geolocation.getCurrentPosition(pos=>{ S.locd=S.locd||{}; S.locd[sid]={...(S.locd[sid]||{}),lat:String(Math.round(pos.coords.latitude*10000)/10000),lon:String(Math.round(pos.coords.longitude*10000)/10000)}; render(); },()=>toast("Konum alınamadı; izin verin ya da elle yazın"),{enableHighAccuracy:true,timeout:15000}); break; }
+    case "locSave": { const d=S.locd||{}, loc={...(S.settings.loc||{})}; let bad="";
+      Object.entries(d).forEach(([sid,o])=>{ const cur={...(loc[sid]||{}),...o}, la=num(cur.lat), lo=num(cur.lon);
+        if(String(cur.lat==null?"":cur.lat).trim()===""&&String(cur.lon==null?"":cur.lon).trim()===""){ delete loc[sid]; return; }
+        if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){ bad=secName(sid); return; }
+        loc[sid]={lat:la,lon:lo,name:String(cur.name||"").trim()}; });
+      if(bad){ toast(bad+": enlem ve boylamı kontrol edin"); break; }
+      if(await write("settings","set",{...S.settings,loc})){ S.locd=null; toast("Konumlar kaydedildi"); render(); } break; }
     case "plSec": S.pl.sec=b.dataset.id; S.pl.confirm=false; render(); break;
     case "plMonth": S.pl.month=Number(b.dataset.m); render(); break;
     case "plLoad": await loadTemplate(S.pl.sec); break;
