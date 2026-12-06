@@ -293,6 +293,8 @@ h4.gh{font-size:.92rem;margin:14px 0 8px;font-weight:800;color:var(--pist-deep)}
 .locrow:first-of-type{border-top:0}
 .locin{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
 @media (max-width:560px){.locin{grid-template-columns:1fr 1fr}.locin label:last-child{grid-column:1/-1}}
+.tcfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.msel{width:auto;min-width:110px;padding:6px 8px;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -379,7 +381,7 @@ const S = {
   rp:{type:"gubre",sub:"",year:String(new Date().getFullYear()),month:"hepsi",sec:"hepsi",url:"",busy:false}, // PDF rapor
   q:{productId:"",qty:"",price:""}, // depo hızlı giriş
   restore:null,
-  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false,rec:false,newTask:""}, locd:null,
+  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false,rec:false,newTask:"",tm:"t5",cbP:"",cbK:""}, locd:null,
   h:{mode:"alan",basis:"donum",productId:"",dose:"",trees:"",sections:[],tank:"",tanks:"1",doseUnit:"ml"},
   p:null, // ürün düzenleyici taslağı
   sec:null, // bölüm düzenleyici taslağı
@@ -1229,10 +1231,10 @@ const TEMPLATE2 = [
  {n:["Potasyum nitrat (13-0-46)"],m:{4:50,6:150,7:100,8:100},mn:{7:"İç dolumu: azotlu gübre verme, sadece potasyum."}},
  {n:["Potasyum sülfat (0-0-50 + S)"],m:{5:150,6:150,7:200,8:150},mn:{7:"İç dolumu için en önemli ay."}},
  {n:["Kalsiyum Nitrat (15.5-0-0+26.5 CaO)","Kalsiyum nitrat (15,5-0-0 + %26 CaO)"],m:{5:150,6:150},mn:{5:"Grup A; sülfatlı ve fosfatlı gübrelerden ayrı gün.",6:"Grup A; potasyumla aynı gün verilmez."}},
- {n:["Bor (Etidot-67)","Bor (yapraktan, %20 B)"],m:{3:4,4:4,10:4},mn:{3:"Yapraktan, 100 lt suya 100 g. Fazlası zehirler.",4:"Çiçek öncesi; tam çiçekte atılmaz.",10:"Yapraklar dökülmeden."}},
- {n:["Dutch Mix Çinko (Zn %35)"],m:{3:4,10:4},mn:{3:"Yapraktan. 100 lt suya 100 g varsayıldı; etiketteki dozu kontrol edin.",10:"Yapraklar dökülmeden; etiket dozunu kontrol edin."}},
- {n:["MRT Agro Sıvı Organomineral 4-12-0 + Zn"],m:{4:10},mn:{4:"Yapraktan, çiçek öncesi. Etiket dozunu kontrol edin."}},
- {n:["Isabion"],m:{5:10,6:10},mn:{5:"Yapraktan amino asit; etiket dozunu kontrol edin.",6:"Sıcak stresinde; serin saatlerde."}}
+ {n:["Bor (Etidot-67)","Bor (yapraktan, %20 B)"],m:{3:3,4:3,10:3},mn:{3:"Yapraktan, 100 lt suya 100 g (3.000 lt su). Fazlası zehirler.",4:"Çiçek öncesi; tam çiçekte atılmaz.",10:"Yapraklar dökülmeden."}},
+ {n:["Dutch Mix Çinko (Zn %35)"],m:{3:3,10:3},mn:{3:"Yapraktan. 100 lt suya 100 g varsayıldı; etiketteki dozu kontrol edin.",10:"Yapraklar dökülmeden; etiket dozunu kontrol edin."}},
+ {n:["MRT Agro Sıvı Organomineral 4-12-0 + Zn"],m:{4:7.5},mn:{4:"Yapraktan, çiçek öncesi. Etiket dozunu kontrol edin."}},
+ {n:["Isabion"],m:{5:7.5,6:7.5},mn:{5:"Yapraktan amino asit; etiket dozunu kontrol edin.",6:"Sıcak stresinde; serin saatlerde."}}
 ];
 function findByNames(names){ for(const n of names){ const p=S.products.find(x=>x.name.toLocaleLowerCase("tr")===n.toLocaleLowerCase("tr")); if(p) return p; } return null; }
 const planNote = (sid,pid,m) => ((((S.settings.planNotes||{})[sid]||{})[pid]||{})[m+1]) || "";
@@ -1263,6 +1265,101 @@ function recBlock(sid){
       :`<button class="btn" data-act="plRecAsk">Önerilen planı yükle</button>`}${bak?`<button class="btn" data-act="plUndo">Önceki plana dön (${fmtDate(bak.at)})</button>`:""}</div></div>`;
 }
 
+/* ---------- tank hesabı: 5 uygulama yöntemi ---------- */
+const AMETH=[["t5","5 ton"],["t100","100 lt"],["yaprak","Yapraktan"],["toprak","Topraktan"],["cubuk","Fidan çubuğu"]];
+const AMETH_LONG={t5:"5 tonluk tank: damladan, tüm bölümler aynı anda",t100:"100 litrelik tank: damladan, bölüm bölüm",yaprak:"2 tonluk tankla yapraktan püskürtme",toprak:"Toprağa serpip sürümle karıştırma",cubuk:"2 tonluk tank ve çubukla fidan diplerine (destek)"};
+const SOLU=20; // 100 litre soğuk suda güvenle eriyen gübre (kg)
+function apCfg(sid){
+  const sec=S.settings.sections.find(s=>s.id===sid)||{dekar:0}, dk=Number(sec.dekar)||0, tr=Math.round(dk*1000/64);
+  const d={big:tr,sap:tr,foliarL:Math.max(100,Math.round(dk*83/100)*100),secs:6,perFill:2,apps:2,yapps:1,injL:2,injSec:20,rods:2};
+  const o=(S.settings.apply||{})[sid]||{}, r={...d}; Object.keys(d).forEach(k=>{ const v=Number(o[k]); if(o[k]!==""&&o[k]!=null&&isFinite(v)&&v>=0) r[k]=v; }); return r;
+}
+function pMeth(sid,p){ const o=((S.settings.pmeth||{})[sid]||{})[p.id]; if(o) return o; return p.method==="yaprak"?"yaprak":p.method==="damlama"?"t5":"toprak"; }
+const isHumic = p => /hümik|humik|fulvik|fülvik/i.test(p.name);
+const isAcidP = p => p.sub==="asit"||/MAP|12-61|üre fosfat|fosforik|MKP/i.test(p.name);
+function mixWarn(list){
+  const w=[], A=list.filter(x=>x.p.group==="A"), B=list.filter(x=>x.p.group==="B");
+  if(A.length&&B.length) w.push(`<b>Grup A</b> (${A.map(x=>esc(x.p.name)).join(", ")}) ile <b>Grup B</b> (${B.map(x=>esc(x.p.name)).join(", ")}) aynı depoya konmaz; çökelti yapar. Ayrı depoda, ayrı gün verin.`);
+  const H=list.filter(x=>isHumic(x.p)), Ac=list.filter(x=>isAcidP(x.p));
+  if(H.length&&Ac.length) w.push(`Hümik-fulvik asit (${H.map(x=>esc(x.p.name)).join(", ")}) asitli gübrelerle (${Ac.map(x=>esc(x.p.name)).join(", ")}) topaklanıp çökebilir. Ayrı depoda verin ya da önce kovada deneyin.`);
+  return w.map(t=>`<div class="note warn" style="margin:0 0 10px">${t}</div>`).join("");
+}
+// Grup A ayrı depoya; asitli gübre varsa hümik ve mikoriza da ayrı depoya
+const isBio = p => isHumic(p)||p.sub==="mikrobiyal"||/mikoriza/i.test(p.name);
+function tankGroups(list){
+  const A=list.filter(x=>x.p.group==="A"), rest=list.filter(x=>x.p.group!=="A"), acid=rest.some(x=>isAcidP(x.p));
+  const H=acid?rest.filter(x=>isBio(x.p)):[], R=rest.filter(x=>!H.includes(x));
+  return [[R,""],[A,"Grup A, ayrı gün"],[H,"hümik / mikoriza, ayrı gün"]].filter(g=>g[0].length);
+}
+function sepNote(list){ const g=tankGroups(list); return g.length>1?`<div class="note ok" style="margin:0 0 10px">Birbiriyle karışmayan ürünler ${g.length} ayrı depoya ayrıldı. Her depoyu ayrı gün verin, aralarda hattı temiz suyla yıkayın.</div>`:""; }
+const kgOf = arr => arr.reduce((a,x)=>a+x.q,0);
+const q2 = (v,u) => (u==="kg"||u==="lt") && v<1 ? nf(v*1000,0)+" "+(u==="kg"?"g":"ml") : nf(v,v<10?2:1)+" "+u;
+function stockLine(x,need){ const st=stockOf(x.p.id); return st>=need?`<span class="muted">depoda ${nf(st)} ${esc(x.p.unit)}</span>`:`<span class="low">depoda ${nf(st)} ${esc(x.p.unit)}, ${nf(need-st,1)} eksik</span>`; }
+function cfgIn(sid,k,l,u){ const c=apCfg(sid); return `<label class="f">${l}<input type="number" inputmode="decimal" min="0" step="any" data-ap="${k}" value="${c[k]}">${u?`<span class="h">${u}</span>`:""}</label>`; }
+function tankView(sid,m){
+  const c=apCfg(sid), tm=S.pl.tm||"t5";
+  const items=[...S.products].filter(p=>planQty(sid,p.id,m)>0).sort((a,b)=>a.name.localeCompare(b.name,"tr")).map(p=>({p,q:planQty(sid,p.id,m),mt:pMeth(sid,p)}));
+  const cnt=k=>items.filter(x=>x.mt===k).length;
+  let h=`<div class="seg" role="group" aria-label="Yöntem">${AMETH.map(([v,l])=>`<button data-act="plTm" data-v="${v}" aria-pressed="${tm===v}">${l}${v!=="cubuk"&&cnt(v)?` · ${cnt(v)}`:""}</button>`).join("")}</div>
+    <p class="sub" style="margin-top:0">${AMETH_LONG[tm]}</p>`;
+  const list=items.filter(x=>x.mt===tm);
+  const methSel=x=>`<select data-pm="${x.p.id}" aria-label="${esc(x.p.name)} yöntemi" class="msel">${AMETH.filter(a=>a[0]!=="cubuk").map(([v,l])=>`<option value="${v}" ${x.mt===v?"selected":""}>${l}</option>`).join("")}</select>`;
+  const row=(x,main,sub)=>`<div class="item"><div class="main"><div class="t">${esc(x.p.name)}</div><div class="s">Ay toplamı ${q2(x.q,x.p.unit)} · ${stockLine(x,x.q)}</div>${sub?`<div class="s">${sub}</div>`:""}</div><div class="r"><div class="num"><b>${main}</b></div>${methSel(x)}</div></div>`;
+  const empty=`<p class="muted">${MONTHS_FULL[m]} planında bu yöntemle verilecek ürün yok. Bir ürünün yöntemini değiştirmek için ürünün yanındaki seçimi kullanın; ürün o yöntemin sekmesine geçer.</p>`;
+  if(tm==="t5"){
+    h+=`<div class="tcfg">${cfgIn(sid,"apps","Bu ay kaç uygulama","ay toplamı buna bölünür")}</div>`;
+    if(!list.length) h+=empty; else { h+=sepNote(list);
+      tankGroups(list).forEach(([g,lb],i,arr)=>{ const per=kgOf(g)/c.apps, pct=per/5000*100;
+        h+=`<h4 class="gh">${arr.length>1?(i+1)+". depo"+(lb?" ("+lb+")":""):"Depo"} · her uygulamada</h4>`;
+        if(per>5000*SOLU/100) h+=`<div class="note bad" style="margin:0 0 10px">Bir depoya ${nf(per)} kg fazla; 5 tonda en fazla ${nf(5000*SOLU/100)} kg erir. Uygulama sayısını artırın.</div>`;
+        h+=`<div class="list">${g.map(x=>row(x,q2(x.q/c.apps,x.p.unit),"")).join("")}</div><p class="muted" style="font-size:.82rem;margin:6px 0 0">Bir depoda toplam ${nf(per,1)} kg, 5.000 litrede yaklaşık %${nf(pct,2)}. Bu ay ${c.apps} kez.</p>`; }); }
+  } else if(tm==="t100"){
+    const fills=Math.max(1,Math.ceil(c.secs/Math.max(1,c.perFill)));
+    h+=`<div class="tcfg">${cfgIn(sid,"secs","Bölüm sayısı","")}${cfgIn(sid,"perFill","Bir dolumda açılan bölüm","")}${cfgIn(sid,"apps","Bu ay kaç uygulama","")}</div>
+      <p class="muted" style="font-size:.82rem;margin:0 0 10px">Bir uygulama ${fills} dolum. 100 litre soğuk suda en fazla yaklaşık ${SOLU} kg gübre erir; fazlası dibe çöker, damlatıcıyı tıkar.</p>`;
+    if(!list.length) h+=empty; else { h+=sepNote(list);
+      tankGroups(list).forEach(([g,lb],i,arr)=>{ const tot=kgOf(g), need=Math.ceil(tot/(fills*SOLU)), ap=Math.max(c.apps,need), per=tot/(ap*fills);
+        h+=`<h4 class="gh">${arr.length>1?(i+1)+". depo"+(lb?" ("+lb+")":""):"Depo"} · her dolumda</h4>`;
+        if(need>c.apps) h+=`<div class="note warn" style="margin:0 0 10px">Bu miktar ${c.apps} uygulamaya sığmaz. Bu ay en az <b>${need} uygulama</b> gerekir (her dolumda en fazla ${SOLU} kg). Hesap ${need} uygulamaya göre yapıldı. Büyük miktarlar için 5 tonluk tank daha pratik.</div>`;
+        h+=`<div class="list">${g.map(x=>row(x,q2(x.q/(ap*fills),x.p.unit),"")).join("")}</div><p class="muted" style="font-size:.82rem;margin:6px 0 0">Her dolumda toplam ${nf(per,1)} kg · ${ap} uygulama × ${fills} dolum = ${ap*fills} dolum.</p>`; }); }
+  } else if(tm==="yaprak"){
+    const dol=c.foliarL/2000;
+    h+=`<div class="tcfg">${cfgIn(sid,"foliarL","Bahçeye atılan su","litre, bir uygulamada")}${cfgIn(sid,"yapps","Bu ay kaç uygulama","")}</div>
+      <p class="muted" style="font-size:.82rem;margin:0 0 10px">${nf(c.foliarL)} litre = 2 tonluk depoyla ${nf(dol,1)} dolum, dekara yaklaşık ${nf(c.foliarL/((S.settings.sections.find(s=>s.id===sid)||{}).dekar||1),0)} litre. Büyük ağaçlarda yaprağın içi ıslanmıyorsa suyu artırın.</p>`;
+    if(!list.length) h+=empty; else { h+=mixWarn(list);
+      h+=`<div class="list">${list.map(x=>{ const per=x.q/c.yapps, p100=per/(c.foliarL/100), full=p100*20;
+        const warn=p100>1?`<span class="low">100 litrede ${q2(p100,x.p.unit)} yüksek; yaprak yakabilir, etiketi kontrol edin</span>`:"";
+        return row(x,`100 lt suya ${q2(p100,x.p.unit)}`,`Tam 2 tonluk depoya ${q2(full,x.p.unit)} · uygulama başına ${q2(per,x.p.unit)} ${warn}`); }).join("")}</div>
+        <p class="muted" style="font-size:.82rem;margin:8px 0 0">İlaç katacaksanız etiketteki karışabilirlik bilgisine bakın; emin değilseniz önce kovada küçük bir deneme yapın.</p>`; }
+  } else if(tm==="toprak"){
+    const dk=Number((S.settings.sections.find(s=>s.id===sid)||{}).dekar)||0, tr=c.big+c.sap;
+    h+=`<div class="tcfg">${cfgIn(sid,"big","Büyük ağaç sayısı","")}${cfgIn(sid,"sap","Fidan sayısı","")}</div>`;
+    if(!list.length) h+=empty; else h+=`<div class="list">${list.map(x=>row(x,dk?`Dekara ${q2(x.q/dk,x.p.unit)}`:q2(x.q,x.p.unit),tr?`Ağaç başına yaklaşık ${q2(x.q/tr,x.p.unit)} (${tr} ağaç)`:"")).join("")}</div>
+      <p class="muted" style="font-size:.82rem;margin:8px 0 0">Taç izdüşümüne serpip sığ sürümle karıştırın; kök boğazına yığmayın. Üre açıkta kalırsa azotu havaya uçar, hemen karıştırın ya da yağmurdan önce atın.</p>`;
+  } else h+=cubukView(sid,c);
+  return h;
+}
+function cubukView(sid,c){
+  const rec=(S.settings.cubuk||{})[sid]||{}, list=Object.entries(rec).map(([id,q])=>({p:prod(id),q:Number(q)||0})).filter(x=>x.p);
+  const water=c.sap*c.injL, tot=kgOf(list), gl=water>0?tot*1000/water:0, perSap=gl*c.injL;
+  const hours=c.sap/Math.max(1,c.rods)*c.injSec/3600, hoursW=hours*1.3;
+  const opts=[...S.products].filter(p=>p.type==="gubre").sort((a,b)=>a.name.localeCompare(b.name,"tr"));
+  let h=`<div class="tcfg">${cfgIn(sid,"sap","Fidan sayısı","")}${cfgIn(sid,"injL","Fidan başına su","litre")}${cfgIn(sid,"injSec","Fidan başına süre","saniye")}${cfgIn(sid,"rods","Çubuk sayısı","aynı anda çalışan")}</div>
+    <p class="muted" style="font-size:.82rem;margin:0 0 10px">Destek uygulamasıdır; asıl gübre damladan gider. Gerekli su ${nf(water)} litre (2 tonluk depo ${nf(water/2000,2)} dolum). Süre yaklaşık ${nf(hours,1)} saat, geçişlerle ${nf(hoursW,1)} saat. Çubuğu bir kez kovaya 20 saniye akıtıp debiyi ölçün.</p>`;
+  h+=`<h4 class="gh">Depoya konacaklar</h4>`;
+  h+= list.length?`<div class="list">${list.map(x=>`<div class="item"><div class="main"><div class="t">${esc(x.p.name)}</div><div class="s">${stockLine(x,x.q)}${water>0?` · fidan başına ${nf(x.q*1000/c.sap,1)} ${x.p.unit==="lt"?"ml":"g"}`:""}</div></div>
+      <div class="r" style="flex-direction:row;align-items:center;gap:6px"><input type="number" inputmode="decimal" min="0" step="any" style="width:90px;text-align:right" data-cb="${x.p.id}" value="${x.q}" aria-label="${esc(x.p.name)} miktarı"><span class="pu">${esc(x.p.unit)}</span><button class="tdel" data-act="cbDel" data-id="${x.p.id}" aria-label="${esc(x.p.name)} çıkar">×</button></div></div>`).join("")}</div>`:`<p class="muted">Henüz ürün eklenmedi.</p>`;
+  h+=`<div class="row" style="margin-top:10px;flex-wrap:nowrap;gap:8px"><select data-f="pl.cbP" aria-label="Ürün"><option value="">Ürün seçin</option>${opts.map(p=>`<option value="${p.id}" ${S.pl.cbP===p.id?"selected":""}>${esc(p.name)} (depoda ${nf(stockOf(p.id))} ${esc(p.unit)})</option>`).join("")}</select>
+    <input type="number" inputmode="decimal" min="0" step="any" style="width:90px" data-f="pl.cbK" value="${esc(S.pl.cbK||"")}" placeholder="kg / lt" aria-label="Miktar"><button class="btn" data-act="cbAdd">Ekle</button></div>`;
+  if(list.length){
+    const lvl=gl>15?"bad":gl>10?"warn":"ok";
+    h+=`<div class="note ${lvl}"><b>Yoğunluk: litreye ${nf(gl,1)} gram</b> (yaklaşık %${nf(gl/10,2)}) · fidan başına ${nf(perSap,0)} gram.<br>${lvl==="bad"?"Fazla yoğun; genç kökler yanabilir. Toplamı azaltın ya da fidan başına suyu artırın.":lvl==="warn"?"Üst sınıra yakın. Fidanlar çok gençse azaltın.":"Güvenli aralıkta (litreye 5–10 gram önerilir, 15 grama kadar çıkılabilir)."}</div>`;
+    h+=mixWarn(list);
+    if(gl<15&&water>0) h+=`<p class="muted" style="font-size:.82rem;margin:6px 0 0">Bu su miktarıyla tanka en fazla yaklaşık ${nf(water*15/1000,0)} kg gübre konabilir.</p>`;
+  }
+  return h;
+}
+
 function planItem(p,sid,m,y){
   const pl=planQty(sid,p.id,m), ap=applied(sid,p.id,y,m), rem=Math.max(0,Math.round((pl-ap)*1000)/1000), u=esc(p.unit), st=stockOf(p.id);
   const mn=planNote(sid,p.id,m)||(p.mnotes||{})[m+1], dk=Number((S.settings.sections.find(s=>s.id===sid)||{}).dekar)||0;
@@ -1280,13 +1377,13 @@ function vPlan(){
   const sid=S.pl.sec, sec=secs.find(s=>s.id===sid)||{name:"",dekar:0}, t=S.pl.tab, m=S.pl.month, y=curY();
   const sorted=[...S.products].sort((a,b)=>a.name.localeCompare(b.name,"tr"));
   let h=`<section class="block"><h2>Gübre planı</h2>
-    <div class="seg" role="group" aria-label="Plan görünümü">${[["ay","Aylık"],["yil","Yıllık"],["alim","Alım listesi"],["duz","Düzenle"]].map(([v,l])=>`<button data-act="plTab" data-v="${v}" aria-pressed="${t===v}">${l}</button>`).join("")}</div>`;
+    <div class="seg" role="group" aria-label="Plan görünümü">${[["ay","Aylık"],["tank","Tank"],["yil","Yıllık"],["alim","Alım listesi"],["duz","Düzenle"]].map(([v,l])=>`<button data-act="plTab" data-v="${v}" aria-pressed="${t===v}">${l}</button>`).join("")}</div>`;
   if(t!=="alim") h+=`<div class="chips" style="margin-bottom:12px" role="group" aria-label="Bahçe">${secs.map(s=>`<button class="chip" data-act="plSec" data-id="${s.id}" aria-pressed="${s.id===sid}">${esc(s.name)} · ${nf(s.dekar,1)} dn</button>`).join("")}</div>`;
   const loader=()=>{ const others=secs.filter(s=>s.id!==sid&&hasPlan(s.id));
     return `<div class="note ok" style="margin-top:0">Hazır plan, 36 dönüm için hazırladığınız gübre analizidir. ${esc(sec.name)} ${nf(sec.dekar,1)} dönüm olduğu için miktarlar ${nf((Number(sec.dekar)||36)/36,2)} ile çarpılır. Depoda olmayan ürünler eklenir.</div>
       <div class="row" style="margin-top:12px"><button class="btn primary" data-act="plLoad">Hazır planı yükle</button>${others.map(o=>`<button class="btn" data-act="plCopy" data-id="${o.id}">${esc(o.name)} planını kopyala</button>`).join("")}</div>`; };
   if(t==="ay"){
-    h+=monthChips(m)+wxBlock(sid,m)+tasksBlock(sid,m,y)+`<h3 style="margin:18px 0 8px">${MONTHS_FULL[m]} gübreleri</h3>`;
+    h+=monthChips(m)+wxBlock(sid,m)+tasksBlock(sid,m,y)+`<div class="row space" style="margin:18px 0 8px"><h3 style="margin:0">${MONTHS_FULL[m]} gübreleri</h3>${hasPlan(sid)?`<button class="btn small" data-act="plTab" data-v="tank">Tank hesabı</button>`:""}</div>`;
     if(!hasPlan(sid)) h+=`<p class="muted">${esc(sec.name)} için henüz gübre planı yok.</p>`+loader()+`<div style="margin-top:14px">${recBlock(sid)}</div>`;
     else { const items=sorted.filter(p=>planQty(sid,p.id,m)>0);
       const grp=[["damlama","Damladan"],["yaprak","Yapraktan"],["","Diğer (toprağa / belirtilmemiş)"]];
@@ -1298,6 +1395,8 @@ function vPlan(){
         if(k==="yaprak") h+=`<p class="muted" style="font-size:.82rem;margin:-4px 0 10px">İlaçla aynı depoya koymadan önce kovada karıştırıp çökelti olup olmadığına bakın. Hava şartı için yukarıdaki günlere bakın.</p>`;
         h+=`<div class="cards">${g.map(p=>planItem(p,sid,m,y)).join("")}</div>`; });
       if(!((S.settings.planNotes||{})[sid])||(S.settings.planBak||{})[sid]) h+=`<div style="margin-top:14px">${recBlock(sid)}</div>`; }
+  } else if(t==="tank"){
+    h+=monthChips(m)+tankView(sid,m);
   } else if(t==="yil"){
     if(!hasPlan(sid)) h+=`<p class="muted">${esc(sec.name)} için henüz plan yok.</p>`+loader();
     else { const rows=sorted.filter(p=>(plans()[sid]||{})[p.id]&&plans()[sid][p.id].some(v=>Number(v)>0));
@@ -1993,6 +2092,13 @@ view.addEventListener("input",e=>{
   if(f.startsWith("k.")||f.startsWith("h.")){ softRefresh(); }
   if(f==="q.adet"){ const p=prod(S.q.productId), a=num(e.target.value); if(p&&a>0){ S.q.qty=String(Math.round(a*stepOf(p)*1000)/1000); const el=view.querySelector('[data-f="q.qty"]'); if(el) el.value=S.q.qty; } } });
 view.addEventListener("change",e=>{
+  const ds=e.target.dataset||{};
+  if(ds.ap){ const sid=S.pl.sec, all={...(S.settings.apply||{})}, o={...(all[sid]||{})}, v=num(e.target.value); if(e.target.value===""||isNaN(v)) delete o[ds.ap]; else o[ds.ap]=Math.max(0,v); all[sid]=o;
+    write("settings","set",{...S.settings,apply:all}).then(()=>render()); return; }
+  if(ds.pm){ const sid=S.pl.sec, all={...(S.settings.pmeth||{})}; all[sid]={...(all[sid]||{}),[ds.pm]:e.target.value};
+    write("settings","set",{...S.settings,pmeth:all}).then(ok=>{ if(ok) toast("Yöntem değişti"); render(); }); return; }
+  if(ds.cb){ const sid=S.pl.sec, all={...(S.settings.cubuk||{})}, o={...(all[sid]||{})}, v=num(e.target.value); if(!(v>0)) delete o[ds.cb]; else o[ds.cb]=v; all[sid]=o;
+    write("settings","set",{...S.settings,cubuk:all}).then(()=>render()); return; }
   const lb=e.target.dataset&&e.target.dataset.lab; if(lb){ if(e.target.checked) S.lab.add(lb); else S.lab.delete(lb); render(); return; }
   if(e.target.dataset&&e.target.dataset.f==="labN"){ S.labN=e.target.value; render(); return; }
   const pid=e.target.dataset&&e.target.dataset.plan;
@@ -2119,6 +2225,12 @@ document.addEventListener("click",async e=>{
     case "tkAdd": { const sid=S.pl.sec, txt=String(S.pl.newTask||"").trim(); if(!txt){ toast("Önce işi yazın"); break; } const c=taskCfg(sid);
       if(await saveTaskCfg(sid,{...c,hide:c.hide||[],add:[...(c.add||[]),{key:"o"+uid().slice(0,8),m:S.pl.month,k:"is",t:txt}]})){ S.pl.newTask=""; toast("İş eklendi"); } render(); break; }
     case "plRecAsk": S.pl.rec=true; render(); break;
+    case "plTm": S.pl.tm=b.dataset.v; render(); break;
+    case "cbAdd": { const sid=S.pl.sec, pid=S.pl.cbP, v=num(S.pl.cbK); if(!pid){ toast("Önce ürün seçin"); break; } if(!(v>0)){ toast("Miktarı yazın"); break; }
+      const all={...(S.settings.cubuk||{})}; all[sid]={...(all[sid]||{}),[pid]:v};
+      if(await write("settings","set",{...S.settings,cubuk:all})){ S.pl.cbP=""; S.pl.cbK=""; } render(); break; }
+    case "cbDel": { const sid=S.pl.sec, all={...(S.settings.cubuk||{})}, o={...(all[sid]||{})}; delete o[b.dataset.id]; all[sid]=o;
+      await write("settings","set",{...S.settings,cubuk:all}); render(); break; }
     case "plRecNo": S.pl.rec=false; render(); break;
     case "plRecGo": await loadTemplate2(S.pl.sec); break;
     case "plUndo": await undoTemplate2(S.pl.sec); break;
