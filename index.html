@@ -306,11 +306,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 (function(){
 "use strict";
-const VIEWS = ["ozet","plan","kayit","stok","rapor","kar","gecmis","pdf","diger","hesap","tedarik","analiz","ayar","fiyat","kullan","etiket"];
-const TAB_OF = {kar:"rapor",gecmis:"rapor",pdf:"rapor",hesap:"diger",tedarik:"diger",analiz:"diger",ayar:"diger",fiyat:"stok",kullan:"kayit",etiket:"stok"};
-const ROW_KINDS = {uygulama:"Uygulama",giris:"Stok girişi",is:"İşçilik",hasat:"Hasat",fidan:"Fidan alımı",duzeltme:"Sayım düzeltmesi",cikis:"Ödünç / iade çıkışı"};
+const VIEWS = ["ozet","plan","kayit","stok","rapor","kar","gecmis","pdf","diger","hesap","tedarik","analiz","ayar","fiyat","kullan","etiket","traktor"];
+const TAB_OF = {kar:"rapor",gecmis:"rapor",pdf:"rapor",hesap:"diger",tedarik:"diger",analiz:"diger",ayar:"diger",fiyat:"stok",kullan:"kayit",etiket:"stok",traktor:"diger"};
+const ROW_KINDS = {uygulama:"Uygulama",giris:"Stok girişi",is:"İşçilik",hasat:"Hasat",fidan:"Fidan alımı",bakim:"Traktör bakımı",duzeltme:"Sayım düzeltmesi",cikis:"Ödünç / iade çıkışı"};
 const KAYIT_TABS = [["uygulama","Uygulama"],["giris","Alım"],["is","İşçilik"],["hasat","Hasat"],["fidan","Fidan"],["duzeltme","Sayım"]];
 const CROPS = ["Fıstık","Zeytin","Diğer"];
+const BAKIM = ["Yağ değişimi","Filtre","Lastik","Akü","Tamir","Muayene / sigorta","Diğer"];
+const FUEL_WORKS = ["Sürüm","Çapa / frezeleme","İlaçlama","Gübre taşıma","Hasat taşıma","Sulama (motopomp)","Diğer"];
+const isFuel = p => !!p && p.sub==="yakit";
 const cropOf = e => e.crop || "Fıstık";
 const VARIETIES = {"Fıstık":["Siirt","Kırmızı","Ohadi","Uzun","Halebi","Kerman","Atlı (erkek)"],"Zeytin":["Gemlik","Ayvalık","Memecik","Nizip Yağlık","Kilis Yağlık","Halhalı","Domat"],"Diğer":[]};
 const TARGETS = ["Psilla (karazenk)","Kırmızı örümcek","Fıstık göz kurdu","Fıstık içkurdu","Septoria (yaprak lekesi)","Botrytis (kurşuni küf)","Alternaria","Kabuklu bit","Yaprak biti","Zeytin sineği","Halkalı leke (zeytin)"];
@@ -318,7 +321,7 @@ const WORKS = ["Sürüm","Çapa","Budama","Aşı","Gübreleme","İlaçlama","Sul
 const WINDS = ["Yok","Hafif","Orta","Kuvvetli"];
 const SOIL = [["ph","pH",""],["ec","EC","dS/m"],["kirec","Kireç","%"],["om","Organik madde","%"],["p","Fosfor (P)","ppm"],["k","Potasyum (K)","ppm"],["fe","Demir (Fe)","ppm"],["zn","Çinko (Zn)","ppm"],["b","Bor (B)","ppm"],["mn","Mangan (Mn)","ppm"]];
 const LEAF = [["n","Azot (N)","%"],["p","Fosfor (P)","%"],["k","Potasyum (K)","%"],["ca","Kalsiyum (Ca)","%"],["mg","Magnezyum (Mg)","%"],["fe","Demir (Fe)","ppm"],["zn","Çinko (Zn)","ppm"],["b","Bor (B)","ppm"],["mn","Mangan (Mn)","ppm"]];
-const RTYPES = [["defter","İlaç kayıt defteri"],["gubre","Gübre kullanımı"],["ilac","İlaç kullanımı"],["uygulama","Tüm uygulamalar"],["is","İşçilik"],["alim","Alımlar"],["fidan","Fidan alımları"],["gider","Tüm giderler"],["hasat","Hasat"],["tedarik","Tedarikçi hesabı"]];
+const RTYPES = [["defter","İlaç kayıt defteri"],["gubre","Gübre kullanımı"],["ilac","İlaç kullanımı"],["uygulama","Tüm uygulamalar"],["is","İşçilik"],["alim","Alımlar"],["fidan","Fidan alımları"],["yakit","Yakıt ve traktör"],["gider","Tüm giderler"],["hasat","Hasat"],["tedarik","Tedarikçi hesabı"]];
 const TYPES = {gubre:"Gübre", ilac:"İlaç", diger:"Diğer"};
 const SUBTYPES = {
   gubre:[["azot","Azotlu (N)"],["fosfor","Fosforlu (P)"],["potasyum","Potasyumlu (K)"],["kompoze","Kompoze (NPK)"],["kalsiyum","Kalsiyum / magnezyum"],["mikro","Mikro element (Fe, Zn, B, Mn)"],["organik","Organik / hümik-fulvik"],["amino","Amino asit / biyostimülan"],["mikrobiyal","Mikoriza / mikrobiyal"],["asit","Asit / pH düzenleyici"],["gdiger","Diğer gübre"]],
@@ -345,9 +348,10 @@ const S = {
   settings:{sections:defaultSections()},
   products:[], moves:[], entries:[], logo:"", authErr:false, su:{url:"",key:"",busy:false,err:""}, apiOff:false, photos:{}, photoFull:{},
   view:"ozet",
-  k:{kind:"uygulama",productId:"",qty:"",total:"",date:today(),sections:[],note:"",counted:"",supplier:"",wind:"",temp:"",work:"Sürüm",workers:"",wage:"",extra:"",kg:"",price:"",buyer:"",photos:[],upl:0,pay:"pesin",due:"",crop:"Fıstık",fcount:"",fprice:"",variety:"",fworkers:"",fwage:"",target:""},
+  k:{kind:"uygulama",productId:"",qty:"",total:"",date:today(),sections:[],note:"",counted:"",supplier:"",wind:"",temp:"",work:"Sürüm",workers:"",wage:"",extra:"",kg:"",price:"",buyer:"",photos:[],upl:0,fwork:"Sürüm",pay:"pesin",due:"",crop:"Fıstık",fcount:"",fprice:"",variety:"",fworkers:"",fwage:"",target:""},
   kn:{name:"",brand:"",type:"gubre",sub:"",unit:"kg",active:""}, // kayıt ekranında yeni ürün
   t:{supplier:"",kind:"borc",amount:"",date:today(),note:"",open:"",due:"",ek:"",phone:"",ckind:""},
+  tr:{kind:"Yağ değişimi",amount:"",date:today(),note:"",next:"",hours:""},
   u:{dir:"aldim",person:"",productId:"",qty:"",adet:"",date:today(),note:""}, // ürün ödünç / iade // tedarikçi
   a:{sec:"",kind:"toprak",date:today(),lab:"",note:""}, av:{}, // analiz
   rp:{type:"gubre",sub:"",year:String(new Date().getFullYear()),month:"hepsi",sec:"hepsi",url:"",busy:false}, // PDF rapor
@@ -677,6 +681,8 @@ function vOzet(){
   if(exp.length) h+=`<section class="block"><h2>Son kullanma tarihi</h2><div class="list">${exp.map(p=>{ const x=expInfo(p); return `<div class="item"><div class="main"><div class="t">${esc(p.name)}</div><div class="s">${x.past?`Süresi ${-x.days} gün önce doldu`:`${x.days} gün kaldı`} · stok ${nf(stockOf(p.id))} ${esc(p.unit)}</div></div><div class="r ${x.past?"low":""} num">${fmtDate(p.expiry)}</div></div>`; }).join("")}</div></section>`;
   const lb=loanBalances(), lOwe=lb.filter(o=>o.owe>0).length, lDue=lb.filter(o=>o.due>0).length;
   if(lOwe||lDue) h+=`<a class="block" href="#tedarik" style="display:block;text-decoration:none;color:inherit"><div class="row space"><b>Ürün ödünç</b><span class="muted" style="font-size:.88rem">${[lOwe?`${lOwe} ürünü geri vereceksiniz`:"",lDue?`${lDue} ürün size geri gelecek`:""].filter(Boolean).join(" · ")}</span></div></a>`;
+  const nb=S.entries.filter(e=>e.t==="bakim"&&e.next).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(nb){ const dd=dayNum(nb.next)-dayNum(today()); if(dd<=14) h+=`<a class="block" href="#traktor" style="display:block;text-decoration:none;color:inherit"><div class="row space"><b>Traktör bakımı</b><span class="${dd<0?"low":"muted"}" style="font-size:.88rem">${dd<0?`${-dd} gün geçti`:dd===0?"bugün":`${dd} gün kaldı`} · ${fmtDate(nb.next)}</span></div></a>`; }
   const dz=dueSoon(7);
   if(dz.length) h+=`<section class="block"><div class="row space"><h2 style="margin:0">Vadesi gelen borçlar</h2><a href="#tedarik">Borç defteri</a></div><div class="list" style="margin-top:6px">${dz.map(x=>`<div class="item"><div class="main"><div class="t">${esc(x.n)}</div><div class="s">${x.dd<0?`Vadesi ${-x.dd} gün geçti`:x.dd===0?"Vadesi bugün":`${x.dd} gün kaldı`} · vade ${fmtDate(x.e.due)}${x.e.note?" · "+esc(x.e.note):""}</div></div><div class="r num ${x.dd<0?"low":""}" style="font-weight:800">${tl(x.left)}</div></div>`).join("")}</div></section>`;
   const yr=String(new Date().getFullYear());
@@ -696,7 +702,7 @@ function vOzet(){
   return h;
 }
 function allRows(){
-  return [...S.moves.map(m=>({...m,_c:"move",_k:m.kind})), ...S.entries.filter(e=>e.t==="is"||e.t==="hasat"||e.t==="fidan").map(e=>({...e,_c:"entry",_k:e.t}))]
+  return [...S.moves.map(m=>({...m,_c:"move",_k:m.kind})), ...S.entries.filter(e=>e.t==="is"||e.t==="hasat"||e.t==="fidan"||e.t==="bakim").map(e=>({...e,_c:"entry",_k:e.t}))]
     .sort((a,b)=>((b.date||"")+(b.created||"")).localeCompare((a.date||"")+(a.created||"")));
 }
 function delBtn(r){
@@ -710,6 +716,11 @@ function rowHtml(r,withDel){
     const sub=[fmtDate(r.date),secs,`${nf(r.workers,0)} kişi × ${tl(r.wage)}`,Number(r.extra)>0?`ek gider ${tl(r.extra)}`:"",r.note].filter(Boolean).join(" · ");
     return `<div class="item"><div class="main"><div class="t">${esc(r.work||"İş")} <span class="badge">İşçilik</span>${cropOf(r)!=="Fıstık"?` <span class="badge crop">${esc(cropOf(r))}</span>`:""}</div><div class="s">${esc(sub)}</div>${photoStrip(r)}</div>
       <div class="r"><div class="num" style="font-weight:700">${tl(entryAmount(r))}</div>${withDel?delBtn(r):""}</div></div>`;
+  }
+  if(r.t==="bakim"){
+    const sub=[fmtDate(r.date),r.hours?`${nf(r.hours,0)} saat`:"",r.next?`sonraki: ${fmtDate(r.next)}`:"",r.note].filter(Boolean).join(" · ");
+    return `<div class="item"><div class="main"><div class="t">${esc(r.kind||"Bakım")} <span class="badge">Traktör</span></div><div class="s">${esc(sub)}</div>${photoStrip(r)}</div>
+      <div class="r"><div class="num" style="font-weight:700">${tl(r.amount)}</div>${withDel?delBtn(r):""}</div></div>`;
   }
   if(r.t==="fidan"){
     const sub=[fmtDate(r.date),secs,Number(r.price)>0?`${tl(r.price)}/fidan`:"fiyat yok",r.supplier,r.note].filter(Boolean).join(" · ");
@@ -726,6 +737,7 @@ function moveRow(m,withDel){
   let sub=fmtDate(m.date);
   if(m.kind==="uygulama") sub+=" · "+(m.sections||[]).map(secName).join(", ");
   if(m.target) sub+=" · Hedef: "+m.target;
+  if(m.work) sub+=" · İş: "+m.work;
   if(m.kind==="giris" && m.supplier) sub+=" · "+m.supplier;
   if(m.loan) sub+=" · "+LOANS[m.loan]+": "+(m.person||"");
   if(m.weather&&(m.weather.wind||m.weather.temp!=="")) sub+=" · "+[m.weather.wind?"Rüzgâr: "+m.weather.wind:"",m.weather.temp!==""&&m.weather.temp!=null?m.weather.temp+"°C":""].filter(Boolean).join(", ");
@@ -809,6 +821,7 @@ function vKayit(){
         ${k.pay==="borc"?`<label class="f">Vade tarihi<input type="date" data-f="k.due" value="${esc(k.due)}"><span class="h">Boş bırakabilirsiniz; yaklaşınca Özet’te uyarır</span></label>`:""}`;
     } else if(k.kind==="uygulama"){
       h+=secChips(false)+`
+        ${isFuel(p)?`<label class="f full">Yapılan iş<select data-f="k.fwork">${FUEL_WORKS.map(w=>`<option ${k.fwork===w?"selected":""}>${w}</option>`).join("")}</select></label>`:""}
         ${p&&p.type==="ilac"?`<label class="f full">Hedef zararlı / hastalık<input type="text" list="tgtK" data-f="k.target" value="${esc(k.target)}" placeholder="Örn. Psilla">${dl("tgtK",TARGETS)}<span class="h">İlaç kayıt defterine yazılır</span></label>`:""}
         ${fracChips()}${packF("qty")}
         <label class="f">Toplam kullanılan miktar${u?` (${esc(u)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="k.qty" value="${esc(k.qty)}"><span class="h">Seçili bahçelerin hepsi için toplam</span>${errH("qty")}</label>
@@ -1278,6 +1291,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !document.getEle
 function vDiger(){
   const an=S.entries.filter(e=>e.t==="analiz").length, debt=debtTotal();
   const items=[["hesap","🧮","Dozaj hesaplayıcı","Dönüm, ağaç ya da tank başına miktar"],
+    ["traktor","🚜","Traktör ve yakıt","Mazot stoğu, kullanım, bakım"],
     ["fiyat","🏷️","Fiyatları gir","Tüm ürünlerin fiyatı tek ekranda"],
     ["etiket","▦","Karekod etiketleri","Çuval ve bidonlara yapıştırmak için"],
     ["tedarik","🧾","Borç defteri",debt>0||loanBalances().length?`Kalan borç ${tl(debt)}${loanBalances().length?" · ürün ödünç kayıtları":""}`:"Bayi ve kişiler: borç, ödeme, ürün ödünç"],
@@ -1295,6 +1309,45 @@ function vFiyat(){
         <div class="pin">${pk?`<label class="f">₺ / ${esc(packOf(p))}<input type="number" inputmode="decimal" min="0" step="any" data-fp="${p.id}" data-m="k" value="${esc(f.k)}"></label>`:""}
         <label class="f">₺ / ${esc(p.unit)}<input type="number" inputmode="decimal" min="0" step="any" data-fp="${p.id}" data-m="u" value="${esc(f.u)}"></label></div></div>`; }).join("")}</div>
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn primary" data-act="fpSave">Fiyatları kaydet</button></div>`:`<p class="muted">Önce Depo’dan ürün ekleyin.</p>`}</section>`;
+}
+function vTraktor(){
+  const fuel=S.products.filter(isFuel), F=fuel[0], y=String(new Date().getFullYear()), tr=S.tr;
+  let h=`<section class="block"><h2>Traktör ve yakıt</h2>`;
+  if(!F){
+    h+=`<p class="muted" style="margin-top:0">Mazotu depoda stok olarak tutmak için önce yakıt ürününü oluşturun. Alım ve kullanım kayıtları buna bağlanır.</p>
+      <button class="btn primary" data-act="fuelCreate">Mazot ürününü oluştur</button></section>`;
+  } else {
+    const st=stockOf(F.id), uses=S.moves.filter(m=>m.kind==="uygulama"&&isFuel(prod(m.productId))&&(m.date||"").startsWith(y));
+    const lt=uses.reduce((a,m)=>a+(Number(m.qty)||0),0), cost=uses.reduce((a,m)=>a+(Number(m.qty)||0)*avgCost(m.productId),0);
+    const bak=S.entries.filter(e=>e.t==="bakim"&&(e.date||"").startsWith(y)).reduce((a,e)=>a+(Number(e.amount)||0),0);
+    h+=`<div class="stats"><div class="stat"><div class="l">Depodaki mazot</div><div class="big num">${nf(st)} lt</div></div>
+        <div class="stat"><div class="l">${y} kullanılan yakıt</div><div class="big num">${nf(lt)} lt · ${tl(cost)}</div></div>
+        <div class="stat"><div class="l">${y} bakım gideri</div><div class="big num">${tl(bak)}</div></div></div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn primary" style="flex:1" data-act="fuelBuy" data-id="${F.id}">Yakıt aldım</button><button class="btn primary" style="flex:1" data-act="fuelUse" data-id="${F.id}">Yakıt kullandım</button></div>
+      <p class="muted" style="font-size:.8rem;margin:8px 0 0">Alımda peşin ya da borca seçebilirsiniz. Kullanımda bahçe ve yapılan işi seçersiniz; tutar o bahçenin giderine yazılır.</p></section>`;
+    const sec=S.settings.sections, byS={}, byW={};
+    uses.forEach(m=>{ const {out}=appCostBySection(m), q=Number(m.qty)||0; (m.sections||[]).forEach(id=>{ const b=byS[id]||(byS[id]={q:0,c:0}); b.q+=q*shareOf(m.sections,id); b.c+=out[id]||0; });
+      const w=m.work||"Belirtilmedi", bw=byW[w]||(byW[w]={q:0,c:0}); bw.q+=q; bw.c+=q*avgCost(m.productId); });
+    if(uses.length) h+=`<div class="grid2"><section class="block"><h3>Bahçelere göre (${y})</h3><div class="tablewrap"><table><thead><tr><th>Bahçe</th><th class="n">Litre</th><th class="n">Tutar</th><th class="n">lt / dönüm</th></tr></thead><tbody>
+        ${sec.filter(s=>byS[s.id]).map(s=>`<tr><td>${esc(s.name)}</td><td class="n">${nf(byS[s.id].q)}</td><td class="n">${tl(byS[s.id].c)}</td><td class="n">${Number(s.dekar)>0?nf(byS[s.id].q/Number(s.dekar),1):"–"}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="block"><h3>İşe göre (${y})</h3><div class="tablewrap"><table><thead><tr><th>İş</th><th class="n">Litre</th><th class="n">Tutar</th></tr></thead><tbody>
+        ${Object.keys(byW).sort((a,b)=>byW[b].q-byW[a].q).map(w=>`<tr><td>${esc(w)}</td><td class="n">${nf(byW[w].q)}</td><td class="n">${tl(byW[w].c)}</td></tr>`).join("")}</tbody></table></div></section></div>`;
+  }
+  const next=S.entries.filter(e=>e.t==="bakim"&&e.next).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const bl=S.entries.filter(e=>e.t==="bakim").sort((a,b)=>((b.date||"")+(b.created||"")).localeCompare((a.date||"")+(a.created||"")));
+  h+=`<section class="block"><h2>Bakım gideri ekle</h2>
+    <div class="chips" style="margin-bottom:12px">${BAKIM.map(x=>`<button class="chip" data-act="trKind" data-v="${x}" aria-pressed="${tr.kind===x}">${x}</button>`).join("")}</div>
+    <div class="fields">
+      <label class="f">Tutar (₺)<input type="number" inputmode="decimal" min="0" step="any" data-f="tr.amount" value="${esc(tr.amount)}">${errH("tramt")}</label>
+      <label class="f">Tarih<input type="date" data-f="tr.date" value="${esc(tr.date)}"></label>
+      <label class="f">Traktör saati<input type="number" inputmode="numeric" min="0" step="1" data-f="tr.hours" value="${esc(tr.hours)}"><span class="h">İsteğe bağlı, saat sayacındaki değer</span></label>
+      <label class="f">Sonraki bakım tarihi<input type="date" data-f="tr.next" value="${esc(tr.next)}"><span class="h">Yaklaşınca Özet’te hatırlatır</span></label>
+      <label class="f full">Not<input type="text" data-f="tr.note" value="${esc(tr.note)}" placeholder="Usta, yapılan iş, parça…"></label>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn primary" data-act="trSave">Bakımı kaydet</button></div>
+    <p class="muted" style="font-size:.8rem;margin:8px 0 0">Bakım gideri bütün bahçelere dönüm oranında paylaştırılır ve kâr hesabına girer.${next?` Son planlanan bakım: <b>${fmtDate(next.next)}</b>.`:""}</p></section>`;
+  if(bl.length) h+=`<section class="block"><h2>Bakım geçmişi</h2><div class="list">${bl.map(e=>rowHtml({...e,_c:"entry",_k:"bakim"},true)).join("")}</div></section>`;
+  return h;
 }
 function vKullan(){
   const k=S.k; k.kind="uygulama"; const p=prod(k.productId), u=p?p.unit:"";
@@ -1316,6 +1369,7 @@ function vKullan(){
       <label class="f">Miktar (${esc(u)})<input type="number" inputmode="decimal" min="0" step="any" data-f="k.qty" value="${esc(k.qty)}">${errH("qty")}</label>
       <label class="f">Tarih<input type="date" data-f="k.date" value="${esc(k.date)}"></label>
       ${secChips(false)}
+      ${isFuel(p)?`<label class="f full">Yapılan iş<select data-f="k.fwork">${FUEL_WORKS.map(w=>`<option ${k.fwork===w?"selected":""}>${w}</option>`).join("")}</select></label>`:""}
       ${p.type==="ilac"?`<label class="f full">Hedef zararlı / hastalık<input type="text" list="tgtU" data-f="k.target" value="${esc(k.target)}" placeholder="İsteğe bağlı">${dl("tgtU",TARGETS)}</label>`:""}
     </div><div id="knotes">${kayitNotes()}</div>
     <button class="btn primary wide" style="margin-top:14px;min-height:54px;font-size:1.05rem" data-act="uSave">Stoktan düş ve kaydet</button>`;
@@ -1485,37 +1539,38 @@ async function handleLogo(file){
 const rSeg = cur => `<div class="seg noprint" role="group" aria-label="Rapor görünümü">${[["rapor","Özet"],["kar","Kâr"],["gecmis","Geçmiş"],["pdf","PDF rapor"]].map(([v,l])=>`<button data-act="go" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join("")}</div>`;
 function profitYear(y,crop){
   crop=crop||"hepsi"; const okC=e=>crop==="hepsi"||cropOf(e)===crop;
-  const r={}; S.settings.sections.forEach(s=>r[s.id]={kg:0,gelir:0,urun:0,isc:0,fidan:0,kgc:{}});
-  if(crop==="hepsi") S.moves.forEach(m=>{ if(m.kind!=="uygulama"||!(m.date||"").startsWith(y)) return; const {out}=appCostBySection(m); Object.keys(out).forEach(id=>{ if(r[id]) r[id].urun+=out[id]; }); });
+  const r={}; S.settings.sections.forEach(s=>r[s.id]={kg:0,gelir:0,urun:0,isc:0,fidan:0,trak:0,kgc:{}});
+  if(crop==="hepsi") S.moves.forEach(m=>{ if(m.kind!=="uygulama"||!(m.date||"").startsWith(y)) return; const {out}=appCostBySection(m), f=isFuel(prod(m.productId)); Object.keys(out).forEach(id=>{ if(r[id]) r[id][f?"trak":"urun"]+=out[id]; }); });
+  if(crop==="hepsi") S.entries.forEach(e=>{ if(e.t!=="bakim"||!(e.date||"").startsWith(y)) return; (e.sections||[]).forEach(id=>{ if(r[id]) r[id].trak+=(Number(e.amount)||0)*shareOf(e.sections,id); }); });
   S.entries.forEach(e=>{ if(!(e.date||"").startsWith(y)||!okC(e)) return;
     if(e.t==="is") (e.sections||[]).forEach(id=>{ if(r[id]) r[id].isc+=entryAmount(e)*shareOf(e.sections,id); });
     if(e.t==="fidan") (e.sections||[]).forEach(id=>{ if(r[id]) r[id].fidan+=entryAmount(e)*shareOf(e.sections,id); });
     if(e.t==="hasat") (e.sections||[]).forEach(id=>{ if(r[id]){ const sh=shareOf(e.sections,id); r[id].kg+=(Number(e.kg)||0)*sh; r[id].kgc[cropOf(e)]=(r[id].kgc[cropOf(e)]||0)+(Number(e.kg)||0)*sh; r[id].gelir+=entryAmount(e)*sh; } }); });
-  const tot={kg:0,gelir:0,urun:0,isc:0,fidan:0,kgc:{}}; Object.values(r).forEach(v=>{ for(const k in tot) if(k!=="kgc") tot[k]+=v[k]; for(const c in v.kgc) tot.kgc[c]=(tot.kgc[c]||0)+v.kgc[c]; });
+  const tot={kg:0,gelir:0,urun:0,isc:0,fidan:0,trak:0,kgc:{}}; Object.values(r).forEach(v=>{ for(const k in tot) if(k!=="kgc") tot[k]+=v[k]; for(const c in v.kgc) tot.kgc[c]=(tot.kgc[c]||0)+v.kgc[c]; });
   return {r,tot};
 }
 function vKar(){
   const y=S.ryear, c=S.kcrop||"hepsi", {r,tot}=profitYear(y,c), secs=S.settings.sections, dek=secs.reduce((a,s)=>a+(Number(s.dekar)||0),0);
-  const gid=v=>v.urun+v.isc+v.fidan;
+  const gid=v=>v.urun+v.isc+v.fidan+(v.trak||0);
   const one=v=>{ const ks=Object.keys(v.kgc||{}).filter(x=>v.kgc[x]>0); return ks.length<=1?(ks[0]||""):null; };
   const kgTxt=v=>{ const ks=Object.keys(v.kgc||{}).filter(x=>v.kgc[x]>0); if(ks.length<=1) return nf(v.kg,0)+(ks[0]&&ks[0]!=="Fıstık"&&c==="hepsi"?" "+ks[0].toLocaleLowerCase("tr"):""); return ks.map(x=>nf(v.kgc[x],0)+" "+x.toLocaleLowerCase("tr")).join(" · "); };
-  const row=(name,d,v)=>{ const g=gid(v), k=v.gelir-g; return `<tr><td>${name}</td><td class="n">${nf(d,1)}</td><td class="n">${kgTxt(v)}</td><td class="n">${tl(v.gelir)}</td><td class="n">${c==="hepsi"?tl(v.urun):"–"}</td><td class="n">${tl(v.isc)}</td><td class="n">${tl(v.fidan)}</td><td class="n ${k<0?"low":""}"><b>${tl(k)}</b></td><td class="n">${d>0?tl(k/d):"–"}</td></tr>`; };
+  const row=(name,d,v)=>{ const g=gid(v), k=v.gelir-g; return `<tr><td>${name}</td><td class="n">${nf(d,1)}</td><td class="n">${kgTxt(v)}</td><td class="n">${tl(v.gelir)}</td><td class="n">${c==="hepsi"?tl(v.urun):"–"}</td><td class="n">${c==="hepsi"?tl(v.trak):"–"}</td><td class="n">${tl(v.isc)}</td><td class="n">${tl(v.fidan)}</td><td class="n ${k<0?"low":""}"><b>${tl(k)}</b></td><td class="n">${d>0?tl(k/d):"–"}</td></tr>`; };
   const cropSel=`<label class="row" style="gap:8px;font-weight:600">Ürün <select data-f="kcrop" style="width:auto"><option value="hepsi">Tümü</option>${CROPS.map(x=>`<option ${c===x?"selected":""}>${x}</option>`).join("")}</select></label>`;
   const ks=S.ksec||"hepsi", sd= ks==="hepsi"?dek:(Number((secs.find(s=>s.id===ks)||{}).dekar)||0);
-  const pick=x=>{ const p=profitYear(x,c); return ks==="hepsi"?p.tot:(p.r[ks]||{kg:0,gelir:0,urun:0,isc:0,fidan:0,kgc:{}}); };
-  const ys=years().filter(x=>{ const t=pick(x); return t.gelir||t.urun||t.isc||t.kg||t.fidan; });
+  const pick=x=>{ const p=profitYear(x,c); return ks==="hepsi"?p.tot:(p.r[ks]||{kg:0,gelir:0,urun:0,isc:0,fidan:0,trak:0,kgc:{}}); };
+  const ys=years().filter(x=>{ const t=pick(x); return t.gelir||t.urun||t.isc||t.kg||t.fidan||t.trak; });
   const rows=ys.map(x=>({x,t:pick(x)})); rows.forEach((o,i)=>{ o.k=o.t.gelir-gid(o.t); });
   const chg=(i)=>{ const o=rows[i], prev=rows[i+1]; if(!prev||!prev.k) return "–"; const p=(o.k-prev.k)/Math.abs(prev.k)*100; return `<span class="${p<0?"low":"up"}">${p>0?"▲":"▼"} %${nf(Math.abs(p),0)}</span>`; };
   const kgChg=(i)=>{ const o=rows[i], prev=rows[i+1]; if(!prev||!prev.t.kg) return ""; const a=one(o.t), b=one(prev.t); if(a===null||b===null||(a&&b&&a!==b)) return ""; const p=(o.t.kg-prev.t.kg)/prev.t.kg*100; return ` <small class="${p<0?"low":"up"}">${p>0?"▲":"▼"}%${nf(Math.abs(p),0)}</small>`; };
   return rSeg("kar")+`<section class="block"><div class="row space" style="margin-bottom:12px;gap:10px"><h2 style="margin:0">Bahçelere göre kâr</h2>
       <div class="row" style="gap:12px">${cropSel}<label class="row" style="gap:8px;font-weight:600">Yıl <select data-f="ryear" style="width:auto">${years().map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select></label></div></div>
-    <div class="tablewrap"><table><thead><tr><th>Bahçe</th><th class="n">Dönüm</th><th class="n">Hasat kg</th><th class="n">Gelir</th><th class="n">Gübre / ilaç</th><th class="n">İşçilik</th><th class="n">Fidan</th><th class="n">Kâr</th><th class="n">Dönüm başı</th></tr></thead><tbody>
+    <div class="tablewrap"><table><thead><tr><th>Bahçe</th><th class="n">Dönüm</th><th class="n">Hasat kg</th><th class="n">Gelir</th><th class="n">Gübre / ilaç</th><th class="n">Yakıt / traktör</th><th class="n">İşçilik</th><th class="n">Fidan</th><th class="n">Kâr</th><th class="n">Dönüm başı</th></tr></thead><tbody>
       ${secs.map(s=>row(esc(s.name),Number(s.dekar)||0,r[s.id])).join("")}${secs.length>1?row("<b>Toplam</b>",dek,tot):""}</tbody></table></div>
-    <p class="muted" style="font-size:.82rem;margin:10px 0 0">Gider; bahçeye uygulanan gübre ve ilacın değeri, işçilik ve fidan alımından oluşur. Depoda duran ürün gider sayılmaz. Fiyatı girilmemiş hasat gelire katılmaz.${c!=="hepsi"?" Gübre ve ilaç bahçe bazında tutulduğu için ürün seçiliyken gidere katılmaz.":""}</p></section>
+    <p class="muted" style="font-size:.82rem;margin:10px 0 0">Gider; bahçeye uygulanan gübre ve ilacın değeri, yakıt ve traktör bakımı, işçilik ve fidan alımından oluşur. Bakım giderleri bahçelere dönüm oranında paylaştırılır. Depoda duran ürün gider sayılmaz. Fiyatı girilmemiş hasat gelire katılmaz.${c!=="hepsi"?" Gübre ve ilaç bahçe bazında tutulduğu için ürün seçiliyken gidere katılmaz.":""}</p></section>
   <section class="block"><div class="row space" style="margin-bottom:12px;gap:10px"><h2 style="margin:0">Yıllar arası karşılaştırma</h2>
       <label class="row" style="gap:8px;font-weight:600">Bahçe <select data-f="ksec" style="width:auto"><option value="hepsi">Tüm bahçeler</option>${secs.map(s=>`<option value="${s.id}" ${ks===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></label></div>
-    ${rows.length?`<div class="tablewrap"><table><thead><tr><th>Yıl</th><th class="n">Hasat kg</th><th class="n">kg / dönüm</th><th class="n">Gelir</th><th class="n">Gübre / ilaç</th><th class="n">İşçilik</th><th class="n">Fidan</th><th class="n">Kâr</th><th class="n">Dönüm başı</th><th class="n">Önceki yıla göre</th></tr></thead><tbody>
-    ${rows.map((o,i)=>{ const t=o.t; return `<tr><td><b>${o.x}</b></td><td class="n">${kgTxt(t)}${kgChg(i)}</td><td class="n">${sd>0&&one(t)!==null?nf(t.kg/sd,0):"–"}</td><td class="n">${tl(t.gelir)}</td><td class="n">${c==="hepsi"?tl(t.urun):"–"}</td><td class="n">${tl(t.isc)}</td><td class="n">${tl(t.fidan)}</td><td class="n ${o.k<0?"low":""}"><b>${tl(o.k)}</b></td><td class="n">${sd>0?tl(o.k/sd):"–"}</td><td class="n">${chg(i)}</td></tr>`; }).join("")}</tbody></table></div>
+    ${rows.length?`<div class="tablewrap"><table><thead><tr><th>Yıl</th><th class="n">Hasat kg</th><th class="n">kg / dönüm</th><th class="n">Gelir</th><th class="n">Gübre / ilaç</th><th class="n">Yakıt / traktör</th><th class="n">İşçilik</th><th class="n">Fidan</th><th class="n">Kâr</th><th class="n">Dönüm başı</th><th class="n">Önceki yıla göre</th></tr></thead><tbody>
+    ${rows.map((o,i)=>{ const t=o.t; return `<tr><td><b>${o.x}</b></td><td class="n">${kgTxt(t)}${kgChg(i)}</td><td class="n">${sd>0&&one(t)!==null?nf(t.kg/sd,0):"–"}</td><td class="n">${tl(t.gelir)}</td><td class="n">${c==="hepsi"?tl(t.urun):"–"}</td><td class="n">${c==="hepsi"?tl(t.trak||0):"–"}</td><td class="n">${tl(t.isc)}</td><td class="n">${tl(t.fidan)}</td><td class="n ${o.k<0?"low":""}"><b>${tl(o.k)}</b></td><td class="n">${sd>0?tl(o.k/sd):"–"}</td><td class="n">${chg(i)}</td></tr>`; }).join("")}</tbody></table></div>
     <p class="muted" style="font-size:.82rem;margin:10px 0 0">Dönüm başı değerler bugünkü dönüme (${nf(sd,1)}) göre hesaplanır. Fıstıkta var yılı / yok yılı farkı büyük olduğu için tek yılın düşüşü tek başına sorun anlamına gelmez.</p>`:`<p class="muted" style="margin:0">Henüz hasat, uygulama ya da işçilik kaydı yok.</p>`}</section>`;
 }
 
@@ -1538,6 +1593,17 @@ function buildReport(){
       rep.rows.push([fmtDate(m.date),secLbl(m.sections),[p.name,p.brand].filter(Boolean).join(" – "),p.active||"",m.target||"",nf(q)+" "+p.unit,phi?phi+" gün":"",phi?fmtDate(addDays(m.date,phi)):"",[w.wind?"Rüzgâr "+w.wind.toLocaleLowerCase("tr"):"",w.temp!==""&&w.temp!=null?w.temp+"°C":""].filter(Boolean).join(", ")]); });
     rep.notes.push("Miktar, o uygulamada bahçe(ler)e kullanılan toplam ilaçtır. Bekleme: etiketteki hasat öncesi bekleme süresi.");
     rep.sign=true;
+  } else if(r.type==="yakit"){
+    rep.cols=[["Tarih"],["Bahçe"],["İş / bakım"],["Litre",1],["Tutar",1]];
+    let lt=0, tot=0; const byW={}, byS={}; const rows=[];
+    S.moves.filter(m=>m.kind==="uygulama"&&inP(m.date)&&isFuel(prod(m.productId))).forEach(m=>{ const sh=bySec(m.sections); if(!sh) return; const q=(Number(m.qty)||0)*sh, c=q*avgCost(m.productId); lt+=q; tot+=c;
+      const w=m.work||"Belirtilmedi", b=byW[w]||(byW[w]={q:0,c:0}); b.q+=q; b.c+=c; rows.push({date:m.date,c:[secLbl(m.sections),"Yakıt · "+w,nf(q),tl(c)]}); });
+    let tb=0; S.entries.filter(e=>e.t==="bakim"&&inP(e.date)).forEach(e=>{ const sh=bySec(e.sections); if(!sh) return; const a=(Number(e.amount)||0)*sh; tb+=a; rows.push({date:e.date,c:[secLbl(e.sections),"Bakım · "+(e.kind||""),"",tl(a)]}); });
+    rows.sort(byDate).forEach(x=>rep.rows.push([fmtDate(x.date),...x.c]));
+    rep.total=["Toplam","","",nf(lt),tl(tot+tb)];
+    if(Object.keys(byW).length) rep.extra.push({title:"İşe göre yakıt",cols:[["İş"],["Litre",1],["Tutar",1]],rows:Object.keys(byW).sort((a,b)=>byW[b].q-byW[a].q).map(w=>[w,nf(byW[w].q),tl(byW[w].c)])});
+    rep.extra.push({title:"Özet",cols:[["Kalem"],["Tutar",1]],rows:[["Yakıt ("+nf(lt)+" lt)",tl(tot)],["Bakım",tl(tb)]],total:["Toplam",tl(tot+tb)]});
+    rep.notes.push("Yakıt tutarı depodaki ortalama alış fiyatıyla hesaplanır. Bakım giderleri bahçelere dönüm oranında paylaştırılır.");
   } else if(r.type==="fidan"){
     rep.cols=[["Tarih"],["Bahçe"],["Ürün"],["Çeşit"],["Adet",1],["Fidan başı",1],["Tutar",1],["Satıcı"]];
     let n=0, tot=0; S.entries.filter(e=>e.t==="fidan"&&inP(e.date)).sort(byDate).forEach(e=>{ const sh=bySec(e.sections); if(!sh) return; const a=entryAmount(e)*sh, c=(Number(e.count)||0)*sh; n+=c; tot+=a;
@@ -1575,10 +1641,11 @@ function buildReport(){
     let ta=0, ti=0; const rows=[];
     if(secF==="hepsi") S.moves.filter(m=>m.kind==="giris"&&inP(m.date)&&Number(m.total)>0).forEach(m=>{ const p=prod(m.productId)||{}; ta+=Number(m.total); rows.push({date:m.date,c:["Alım",[p.name,p.brand].filter(Boolean).join(" – ")+" ("+nf(m.qty)+" "+(p.unit||"")+")","",tl(m.total)]}); });
     S.entries.filter(e=>e.t==="is"&&inP(e.date)).forEach(e=>{ const sh=bySec(e.sections); if(!sh) return; const a=entryAmount(e)*sh; ti+=a; rows.push({date:e.date,c:["İşçilik",(e.work||"")+" ("+nf(e.workers,0)+" kişi)",secLbl(e.sections),tl(a)]}); });
+    let tb=0; S.entries.filter(e=>e.t==="bakim"&&inP(e.date)).forEach(e=>{ const sh=bySec(e.sections); if(!sh) return; const a=(Number(e.amount)||0)*sh; tb+=a; rows.push({date:e.date,c:["Traktör bakımı",e.kind||"",secLbl(e.sections),tl(a)]}); });
     let tf=0; S.entries.filter(e=>e.t==="fidan"&&inP(e.date)).forEach(e=>{ const sh=bySec(e.sections); if(!sh) return; const a=entryAmount(e)*sh; if(!a) return; tf+=a; rows.push({date:e.date,c:["Fidan",nf(e.count,0)+" "+cropOf(e).toLocaleLowerCase("tr")+" fidanı"+(e.variety?" ("+e.variety+")":""),secLbl(e.sections),tl(a)]}); });
     rows.sort(byDate).forEach(x=>rep.rows.push([fmtDate(x.date),...x.c]));
-    rep.total=["Toplam","","","",tl(ta+ti+tf)];
-    rep.extra.push({title:"Türe göre",cols:[["Tür"],["Tutar",1]],rows:[...(secF==="hepsi"?[["Alımlar",tl(ta)]]:[]),["İşçilik",tl(ti)],...(tf?[["Fidan",tl(tf)]]:[])]});
+    rep.total=["Toplam","","","",tl(ta+ti+tf+tb)];
+    rep.extra.push({title:"Türe göre",cols:[["Tür"],["Tutar",1]],rows:[...(secF==="hepsi"?[["Alımlar",tl(ta)]]:[]),["İşçilik",tl(ti)],...(tb?[["Traktör bakımı",tl(tb)]]:[]),...(tf?[["Fidan",tl(tf)]]:[])]});
     if(secF!=="hepsi") rep.notes.push("Bahçe seçildiğinde alımlar rapora girmez, çünkü bahçeye bağlı değildir.");
   } else if(r.type==="hasat"){
     rep.cols=[["Tarih"],["Bahçe"],["Ürün"],["Miktar (kg)",1],["Fiyat (₺/kg)",1],["Tutar",1],["Alıcı"]];
@@ -1654,7 +1721,7 @@ function render(){
   document.body.classList.toggle("setup",S.mode==="setup");
   if(S.mode==="setup"){ view.innerHTML=vSetup(); return; }
   if(S.authErr) banner+=`<div class="banner">Şifre kabul edilmedi; kayıtlar gönderilemiyor. <a href="#ayar">Ayarlar</a>’dan bağlantıyı yenileyin.</div>`;
-  const fn={ozet:vOzet,plan:vPlan,kayit:vKayit,stok:vStok,hesap:vHesap,gecmis:vGecmis,rapor:vRapor,kar:vKar,pdf:vPdf,diger:vDiger,tedarik:vTedarik,analiz:vAnaliz,ayar:vAyar,fiyat:vFiyat,kullan:vKullan,etiket:vEtiket}[S.view];
+  const fn={ozet:vOzet,plan:vPlan,kayit:vKayit,stok:vStok,hesap:vHesap,gecmis:vGecmis,rapor:vRapor,kar:vKar,pdf:vPdf,diger:vDiger,tedarik:vTedarik,analiz:vAnaliz,ayar:vAyar,fiyat:vFiyat,kullan:vKullan,etiket:vEtiket,traktor:vTraktor}[S.view];
   view.innerHTML=banner+rs+fn();
   const miss=[...view.querySelectorAll(".pth[data-miss]")].map(b=>b.dataset.id); if(miss.length) ensurePhotos(miss);
 }
@@ -1712,6 +1779,15 @@ document.addEventListener("click",async e=>{
     case "secOne": S.k.sections=[b.dataset.id]; render(); break;
     case "crop": S.k.crop=b.dataset.v; render(); break;
     case "pay": S.k.pay=b.dataset.v; S.err={}; render(); break;
+    case "fuelCreate": { const p={id:newId("product"),name:"Mazot (motorin)",brand:"",active:"",type:"diger",sub:"yakit",unit:"lt",minStock:20,phi:0,note:"Traktör yakıtı.",step:20,packName:"bidon",location:"",method:"",group:"",mnotes:{},refPrice:0};
+      if(await write("product","set",p)){ toast("Mazot ürünü oluşturuldu"); render(); } break; }
+    case "fuelBuy": S.k={...S.k,kind:"giris",productId:b.dataset.id,qty:"",adet:"",total:""}; S.err={}; go("kayit"); window.scrollTo(0,0); break;
+    case "fuelUse": S.k={...S.k,kind:"uygulama",productId:b.dataset.id,qty:"",adet:"",fwork:S.k.fwork||"Sürüm"}; S.err={}; go("kullan"); window.scrollTo(0,0); break;
+    case "trKind": S.tr.kind=b.dataset.v; render(); break;
+    case "trSave": { const tr=S.tr, a=num(tr.amount); S.err={}; if(!(a>0)){ S.err.tramt="Tutarı girin."; render(); break; }
+      const e={id:newId("entry"),t:"bakim",kind:tr.kind,amount:a,date:tr.date||today(),sections:S.settings.sections.map(x=>x.id),note:String(tr.note||"").trim(),created:new Date().toISOString()};
+      if(num(tr.hours)>0) e.hours=Math.round(num(tr.hours)); if(/^\d{4}-\d{2}-\d{2}$/.test(tr.next||"")) e.next=tr.next;
+      if(await write("entry","set",e)){ S.tr={...tr,amount:"",note:"",hours:"",next:""}; toast("Bakım kaydedildi"); render(); } break; }
     case "uPick": S.k.kind="uygulama"; S.k.productId=b.dataset.id; S.k.qty=""; S.k.adet=""; S.err={}; render(); window.scrollTo(0,0); break;
     case "uChange": S.k.productId=""; S.k.qty=""; S.k.adet=""; S.err={}; render(); break;
     case "uSave": { S.k.kind="uygulama"; const was=S.k.productId; await saveMove(); if(S.k.qty===""&&!Object.keys(S.err).length&&was){ S.k.productId=""; render(); window.scrollTo(0,0); } break; }
@@ -1891,7 +1967,7 @@ async function saveMove(){
   if(Object.keys(S.err).length){ render(); return; }
   const m={id:newId("move"),kind:k.kind,productId:p.id,qty,date:k.date,note:String(k.note||"").trim(),created:new Date().toISOString()};
   if(k.kind==="giris"){ m.total= num(k.total)>0?num(k.total):0; m.supplier=String(k.supplier||"").trim(); if(k.pay==="borc") m.pay="borc"; }
-  if(k.kind==="uygulama"){ m.sections=[...k.sections]; if(p.type==="ilac"&&String(k.target||"").trim()) m.target=String(k.target).trim(); if(showWeather(p)&&(k.wind||k.temp!=="")) m.weather={wind:k.wind||"",temp:k.temp!==""&&!isNaN(num(k.temp))?num(k.temp):""}; }
+  if(k.kind==="uygulama"){ m.sections=[...k.sections]; if(p.type==="ilac"&&String(k.target||"").trim()) m.target=String(k.target).trim(); if(isFuel(p)) m.work=k.fwork||"Diğer"; if(showWeather(p)&&(k.wind||k.temp!=="")) m.weather={wind:k.wind||"",temp:k.temp!==""&&!isNaN(num(k.temp))?num(k.temp):""}; }
   if(k.photos.length){ if(!(await storePhotos(k.photos))) return; m.photos=k.photos.map(x=>x.id); }
   if(await write("move","set",m)){
     if(m.pay==="borc") await write("entry","set",{id:newId("entry"),t:"borc",supplier:m.supplier,amount:m.total,date:m.date,due:/^\d{4}-\d{2}-\d{2}$/.test(k.due||"")?k.due:"",note:`Alım: ${p.name} ${nf(qty)} ${p.unit}`,moveId:m.id,created:new Date().toISOString()});
@@ -1961,6 +2037,7 @@ async function exportCsv(){
   filteredMoves().forEach(m=>{ const secs=(m.sections||[]).map(secName).join(" + ");
     if(m._c==="move"){ const p=prod(m.productId)||{}; rows.push([m.date,KINDS[m.kind],p.name||"",p.brand||"",SUBNAME[p.sub]||TYPES[p.type]||"",c(m.qty),p.unit||"",m.total?c(m.total):"",secs,m.supplier||"",m.note||""]); }
     else if(m.t==="is") rows.push([m.date,"İşçilik",m.work||"","",cropOf(m),c(m.workers),"kişi",c(entryAmount(m)),secs,"",m.note||""]);
+    else if(m.t==="bakim") rows.push([m.date,"Traktör bakımı",m.kind||"","","","","",c(m.amount),secs,"",m.note||""]);
     else if(m.t==="fidan") rows.push([m.date,"Fidan alımı",[cropOf(m)+" fidanı",m.variety].filter(Boolean).join(" – "),"",cropOf(m),c(m.count),"adet",Number(m.price)>0?c(entryAmount(m)):"",secs,m.supplier||"",m.note||""]);
     else rows.push([m.date,"Hasat",cropOf(m)+" hasadı","",cropOf(m),c(m.kg),"kg",Number(m.price)>0?c(entryAmount(m)):"",secs,m.buyer||"",m.note||""]); });
   const csv="\ufeff"+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\r\n");
