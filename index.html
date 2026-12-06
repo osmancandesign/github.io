@@ -295,6 +295,7 @@ h4.gh{font-size:.92rem;margin:14px 0 8px;font-weight:800;color:var(--pist-deep)}
 @media (max-width:560px){.locin{grid-template-columns:1fr 1fr}.locin label:last-child{grid-column:1/-1}}
 .tcfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .tqty input{width:78px;padding:4px 6px;font-size:.85rem;display:inline-block;text-align:right}
+.seg small.segc{display:block;font-size:.7rem;font-weight:600;opacity:.8}
 .msel{width:auto;min-width:110px;padding:6px 8px;font-size:.8rem}
 </style>
 </head>
@@ -1267,7 +1268,7 @@ function recBlock(sid){
 }
 
 /* ---------- tank hesabı: 5 uygulama yöntemi ---------- */
-const AMETH=[["t5","5 ton"],["t100","100 lt"],["yaprak","Yapraktan"],["toprak","Topraktan"],["cubuk","2 ton (çubuk)"]];
+const AMETH=[["t5","Büyük tanker (5 ton)"],["t100","Damlama tankı (100 lt)"],["yaprak","Yapraktan (2 ton)"],["toprak","Topraktan"],["cubuk","Çubuk (2 ton)"]];
 const AMETH_LONG={t5:"5 tonluk tank: damladan, tüm bölümler aynı anda",t100:"100 litrelik tank: damladan, bölüm bölüm",yaprak:"2 tonluk tankla yapraktan püskürtme",toprak:"Toprağa serpip sürümle karıştırma",cubuk:"2 tonluk tank: çubukla fidan ve ağaç diplerine basınçlı (destek)"};
 const SOLU=20; // 100 litre soğuk suda güvenle eriyen gübre (kg)
 function apCfg(sid){
@@ -1301,7 +1302,7 @@ function tankView(sid,m){
   const c=apCfg(sid), tm=S.pl.tm||"t5";
   const items=[...S.products].filter(p=>planQty(sid,p.id,m)>0).sort((a,b)=>a.name.localeCompare(b.name,"tr")).map(p=>({p,q:planQty(sid,p.id,m),mt:pMeth(sid,p)}));
   const cnt=k=>items.filter(x=>x.mt===k).length;
-  let h=`<div class="seg" role="group" aria-label="Yöntem">${AMETH.map(([v,l])=>`<button data-act="plTm" data-v="${v}" aria-pressed="${tm===v}">${l}${v!=="cubuk"&&cnt(v)?` (${cnt(v)} ürün)`:""}</button>`).join("")}</div>
+  let h=`<div class="seg" role="group" aria-label="Yöntem">${AMETH.map(([v,l])=>`<button data-act="plTm" data-v="${v}" aria-pressed="${tm===v}">${l}${v!=="cubuk"&&cnt(v)?`<small class="segc">${cnt(v)} ürün</small>`:""}</button>`).join("")}</div>
     <p class="sub" style="margin-top:0">${AMETH_LONG[tm]}</p>`;
   const list=items.filter(x=>x.mt===tm);
   const methSel=x=>`<select data-pm="${x.p.id}" aria-label="${esc(x.p.name)} yöntemi" class="msel">${AMETH.filter(a=>a[0]!=="cubuk").map(([v,l])=>`<option value="${v}" ${x.mt===v?"selected":""}>${l}</option>`).join("")}</select>`;
