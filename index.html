@@ -454,10 +454,14 @@ function scanNewBlock(){
 const scanBtn = t => `<button class="btn small scanbtn" data-act="scan" data-t="${t}" type="button"><span aria-hidden="true">▦</span> Karekod okut</button>`;
 const PACKS=["çuval","bidon","şişe","kova","paket","kutu","torba","adet"];
 const packOf = p => p.packName || "adet";
+const FR={"0.25":"¼","0.5":"½","0.75":"¾"};
+const packCount=(p,q)=>{ const k=Number(p.step), v=Number(q); if(!(k>0)||!(v>0)) return ""; const n=Math.floor(v/k+1e-9), fr=String(Math.round((v-n*k)/k*100)/100);
+  if(fr==="0") return nf(n,0); if(FR[fr]) return (n?nf(n,0):"")+FR[fr]; return ""; };
 function packText(p,q){ const k=Number(p.step), v=Number(q); if(!(k>0)||!(v>0)) return "";
-  const n=Math.floor(v/k+1e-9), r=Math.round((v-n*k)*1000)/1000, u=p.unit||"";
-  if(!n) return "";
-  return `${nf(n,0)} ${packOf(p)} × ${nf(k)} ${u}`+(r>0?` + ${nf(r)} ${u}`:""); }
+  const n=Math.floor(v/k+1e-9), r=Math.round((v-n*k)*1000)/1000, u=p.unit||"", pk=packOf(p), c=packCount(p,v);
+  if(c) return `${c} ${pk} × ${nf(k)} ${u}`;
+  if(!n) return `açık ${pk}`;
+  return `${nf(n,0)} ${pk} × ${nf(k)} ${u} + ${nf(r)} ${u} açık`; }
 function backupButtons(cls){
   return `<button class="${cls}" data-act="yedekIndir">Yedek indir</button><button class="${cls}" data-act="csv">Excel/CSV indir</button>`+`<button class="${cls} ${cls==="hbtn"?"orange":""}" data-act="yedekYukle">Yedek yükle</button>`;
 }
@@ -734,23 +738,29 @@ function vKayit(){
   } else {
     const opts=[...S.products].sort((a,b)=>a.name.localeCompare(b.name,"tr")).map(p=>`<option value="${p.id}" ${k.productId===p.id?"selected":""}>${esc(plabel(p))} (stok ${nf(stockOf(p.id))} ${esc(p.unit)})</option>`).join("");
     const p=prod(k.productId); const u=p?p.unit:"";
+    const stp=p&&Number(p.step)>0?Number(p.step):0, pkn=p?packOf(p):"";
+    const packF=tgt=>{ if(!stp) return ""; const v=k.adet!==""&&k.adet!=null?k.adet:(num(k[tgt])>0?String(Math.round(num(k[tgt])/stp*100)/100):"");
+      return `<label class="f">Kaç ${esc(pkn)}<input type="number" inputmode="decimal" min="0" step="0.25" data-f="k.adet" data-pk="${tgt}" value="${esc(v)}"><span class="h">1 ${esc(pkn)} = ${nf(stp)} ${esc(u)} · yarım için 0,5, çeyrek için 0,25</span></label>`; };
+    const fracChips=()=>{ if(!stp) return ""; const cur=Math.round(num(k.qty)/stp*100)/100;
+      return `<div class="f full" style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:700;font-size:.84rem">Ambalajdan ne kadar?</span><div class="chips">${[[0.25,"¼"],[0.5,"½"],[0.75,"¾"],[1,"1"],[2,"2"]].map(([v,l])=>`<button class="chip" data-act="frac" data-v="${v}" aria-pressed="${cur===v}">${l} ${esc(pkn)}</button>`).join("")}</div></div>`; };
     h+=`<label class="f full">Ürün<select data-f="k.productId"><option value="">Ürün seçin</option>${opts}<option value="__new" ${k.productId==="__new"?"selected":""}>+ Yeni ürün ekle</option></select>${errH("productId")}</label>
       <div class="f full">${scanBtn("k")}</div>`;
     if(k.productId==="__new") h+=newProductInline();
     else if(k.kind==="giris"){
-      h+=`<label class="f">Miktar${u?` (${esc(u)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="k.qty" value="${esc(k.qty)}">${errH("qty")}</label>
+      h+=packF("qty")+`<label class="f">Miktar${u?` (${esc(u)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="k.qty" value="${esc(k.qty)}">${errH("qty")}</label>
         <label class="f">Toplam tutar (₺)<input type="number" inputmode="decimal" min="0" step="any" data-f="k.total" value="${esc(k.total)}"><span class="h">Fatura toplamı</span></label>
         ${dateF}
         <label class="f">Satıcı<input type="text" list="suplK" data-f="k.supplier" value="${esc(k.supplier)}" placeholder="Bayi adı">${dl("suplK",suppliers())}</label>`;
     } else if(k.kind==="uygulama"){
       h+=secChips(false)+`
         ${p&&p.type==="ilac"?`<label class="f full">Hedef zararlı / hastalık<input type="text" list="tgtK" data-f="k.target" value="${esc(k.target)}" placeholder="Örn. Psilla">${dl("tgtK",TARGETS)}<span class="h">İlaç kayıt defterine yazılır</span></label>`:""}
+        ${fracChips()}${packF("qty")}
         <label class="f">Toplam kullanılan miktar${u?` (${esc(u)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="k.qty" value="${esc(k.qty)}"><span class="h">Seçili bahçelerin hepsi için toplam</span>${errH("qty")}</label>
         ${dateF}`;
       if(showWeather(p)) h+=`<label class="f">Rüzgâr<select data-f="k.wind"><option value="">Seçin</option>${WINDS.map(w=>`<option ${k.wind===w?"selected":""}>${w}</option>`).join("")}</select></label>
         <label class="f">Sıcaklık (°C)<input type="number" inputmode="decimal" step="any" data-f="k.temp" value="${esc(k.temp)}"></label>`;
     } else {
-      h+=`<label class="f">Sayılan gerçek miktar${u?` (${esc(u)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="k.counted" value="${esc(k.counted)}"><span class="h">${p?`Programdaki stok: ${nf(stockOf(p.id))} ${esc(u)}`:"Depoda saydığınız miktar"}</span>${errH("counted")}</label>
+      h+=packF("counted")+`<label class="f">Sayılan gerçek miktar${u?` (${esc(u)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="k.counted" value="${esc(k.counted)}"><span class="h">${p?`Programdaki stok: ${nf(stockOf(p.id))} ${esc(u)}`:"Depoda saydığınız miktar"}</span>${errH("counted")}</label>
         ${dateF}`;
     }
   }
@@ -807,6 +817,7 @@ function kayitNotes(){
       if(k.wind==="Orta"||k.wind==="Kuvvetli") h+=`<div class="note warn">Rüzgârlı havada ilaç hedef dışına sürüklenir; rüzgârın dindiği saatleri bekleyin.</div>`;
       if(num(k.temp)>=30) h+=`<div class="note warn">${nf(num(k.temp),0)}°C sıcakta yapraktan uygulama yaprak yanığı yapabilir ve ilaç çabuk buharlaşır; sabah erken ya da akşamüstü uygulayın.</div>`;
     }
+    if(q>0 && q<=st && Number(p.step)>0){ const pc=packCount(p,q); h+=`<div class="note ok">Kullanılan: ${pc?pc+" "+esc(packOf(p))+" ("+nf(q)+" "+esc(u)+")":nf(q)+" "+esc(u)} · Depoda kalacak: ${nf(st-q)} ${esc(u)}${packText(p,st-q)?" ("+esc(packText(p,st-q))+")":""}</div>`; }
     if(q>0 && q>st) h+=`<div class="note bad">Stokta ${nf(st)} ${esc(u)} görünüyor, ${nf(q)} ${esc(u)} giriliyor. Önce stok girişi ya da sayım düzeltmesi yapmanız gerekebilir.</div>`;
     if(Number(p.phi)>0 && k.date) h+=`<div class="note warn">${esc(p.name)} için hasat öncesi bekleme ${nf(p.phi,0)} gün. Bu bahçelerde en erken hasat: ${fmtDate(addDays(k.date,Number(p.phi)))}.</div>`;
     if(p.type==="ilac" && !(Number(p.phi)>0)) h+=`<div class="note warn">Bu ilacın hasat öncesi bekleme süresi girilmemiş. Etiketten bakıp <a href="#stok" data-act="editProduct" data-id="${p.id}">ürüne ekleyin</a>.</div>`;
@@ -834,7 +845,7 @@ function vStok(){
     <div class="fields">
       <label class="f full">Ürün<select data-f="q.productId"><option value="">Ürün seçin</option>${sorted.map(p=>`<option value="${p.id}" ${q.productId===p.id?"selected":""}>${esc(plabel(p))}</option>`).join("")}</select>${S.err.qproduct?`<span class="h low">${S.err.qproduct}</span>`:""}</label>
       <div class="f full">${scanBtn("q")}</div>
-      ${qp&&Number(qp.step)>0?`<label class="f">Kaç ${esc(packOf(qp))} (1 ${esc(packOf(qp))} = ${nf(qp.step)} ${esc(qp.unit)})<input type="number" inputmode="numeric" min="0" step="1" data-f="q.adet" value="${esc(q.adet||"")}"><span class="h">Yazarsanız miktar kendiliğinden hesaplanır</span></label>`:""}
+      ${qp&&Number(qp.step)>0?`<label class="f">Kaç ${esc(packOf(qp))} (1 ${esc(packOf(qp))} = ${nf(qp.step)} ${esc(qp.unit)})<input type="number" inputmode="decimal" min="0" step="0.5" data-f="q.adet" value="${esc(q.adet||"")}"><span class="h">Yazarsanız miktar kendiliğinden hesaplanır</span></label>`:""}
       <label class="f">Eklenecek miktar${qp?` (${esc(qp.unit)})`:""}<input type="number" inputmode="decimal" min="0" step="any" data-f="q.qty" value="${esc(q.qty)}">${S.err.qqty?`<span class="h low">${S.err.qqty}</span>`:(qp&&Number(qp.step)>0?`<span class="h">${packText(qp,q.qty)?esc(packText(qp,q.qty)):"Toplam miktar"}</span>`:"")}</label>
       <label class="f">Birim fiyat (₺)<input type="number" inputmode="decimal" min="0" step="any" data-f="q.price" value="${esc(q.price)}"></label>
     </div>
@@ -1524,6 +1535,9 @@ view.addEventListener("input",e=>{
     else { f.u=e.target.value; f.k= v>0&&st? String(Math.round(v*st*100)/100) : ""; const o=view.querySelector(`[data-fp="${fpid}"][data-m="k"]`); if(o) o.value=f.k; }
     return; }
   const f=e.target.dataset&&e.target.dataset.f; if(!f) return; setField(f,e.target.value);
+  if(f==="k.adet"||f==="k.qty"||f==="k.counted"){ const p=prod(S.k.productId), st=p&&Number(p.step)>0?Number(p.step):0;
+    if(st){ if(f==="k.adet"){ const a=num(e.target.value), tg=e.target.dataset.pk||"qty"; S.k[tg]= a>=0&&!isNaN(a)?String(Math.round(a*st*1000)/1000):""; const o=view.querySelector(`[data-f="k.${tg}"]`); if(o) o.value=S.k[tg]; }
+      else { const q=num(e.target.value); S.k.adet= q>=0&&!isNaN(q)?String(Math.round(q/st*100)/100):""; const o=view.querySelector('[data-f="k.adet"]'); if(o) o.value=S.k.adet; } } }
   if(f.startsWith("k.")||f.startsWith("h.")){ softRefresh(); }
   if(f==="q.adet"){ const p=prod(S.q.productId), a=num(e.target.value); if(p&&a>0){ S.q.qty=String(Math.round(a*stepOf(p)*1000)/1000); const el=view.querySelector('[data-f="q.qty"]'); if(el) el.value=S.q.qty; } } });
 view.addEventListener("change",e=>{
@@ -1531,7 +1545,7 @@ view.addEventListener("change",e=>{
   if(pid){ const sid=S.pl.sec, all={...plans()}, sp={...(all[sid]||{})}; const arr=Array.isArray(sp[pid])?[...sp[pid]]:Array(12).fill(0);
     arr[S.pl.month]=Math.max(0,num(e.target.value)||0); sp[pid]=arr; all[sid]=sp; S.settings={...S.settings,plans:all}; savePlans().then(ok=>{ if(ok) toast("Plan kaydedildi"); }); return; }
   const f=e.target.dataset&&e.target.dataset.f; if(!f) return; setField(f,e.target.value);
-  if(e.target.tagName==="SELECT"){ if(f==="k.productId") S.err={}; if(f.startsWith("rp.")) S.rp.url=""; if(f==="rp.type") S.rp.sub=""; if(f==="q.productId"){ S.q.adet=""; S.q.qty=""; const lp=lastPrice(S.q.productId); S.q.price= lp?String(Math.round(lp*100)/100):""; S.err={}; } render(); } });
+  if(e.target.tagName==="SELECT"){ if(f==="k.productId"){ S.err={}; S.k.adet=""; } if(f.startsWith("rp.")) S.rp.url=""; if(f==="rp.type") S.rp.sub=""; if(f==="q.productId"){ S.q.adet=""; S.q.qty=""; const lp=lastPrice(S.q.productId); S.q.price= lp?String(Math.round(lp*100)/100):""; S.err={}; } render(); } });
 function softRefresh(){
   // Yazarken girişlere dokunmadan yalnızca sonuç/uyarı alanını yenile
   const id = S.view==="hesap" ? "hres" : S.view==="kayit" ? "knotes" : null; if(!id) return;
@@ -1546,9 +1560,10 @@ document.addEventListener("click",async e=>{
   const act=b.dataset.act;
   if(b.tagName==="A" && act==="editProduct"){ e.preventDefault(); }
   switch(act){
-    case "kind": S.k.kind=b.dataset.k; S.err={}; if(S.k.kind==="hasat") S.k.sections=S.k.sections.slice(0,1); render(); break;
+    case "kind": S.k.kind=b.dataset.k; S.err={}; S.k.adet=""; if(S.k.kind==="hasat") S.k.sections=S.k.sections.slice(0,1); render(); break;
     case "secOne": S.k.sections=[b.dataset.id]; render(); break;
     case "crop": S.k.crop=b.dataset.v; render(); break;
+    case "frac": { const p=prod(S.k.productId); if(!p) break; const v=Number(b.dataset.v); S.k.adet=String(v); S.k.qty=String(Math.round(v*stepOf(p)*1000)/1000); render(); break; }
     case "scan": openScanner(b.dataset.t||"k"); break;
     case "scanClose": closeScanner(); break;
     case "scanNewNo": S.scanNew=null; render(); break;
@@ -1633,7 +1648,7 @@ document.addEventListener("click",async e=>{
     case "quickAdd": await quickAdd(); break;
     case "plus": { const p=prod(b.dataset.id); if(!p) break; const st=stepOf(p), lp=lastPrice(p.id);
       if(await write("move","set",{id:newId("move"),kind:"giris",productId:p.id,qty:st,total:Math.round(st*lp*100)/100,supplier:"",date:today(),note:"Hızlı giriş",created:new Date().toISOString()})){ toast("+"+nf(st)+" "+p.unit+" eklendi: "+p.name); render(); } break; }
-    case "minus": { const p=prod(b.dataset.id); if(!p) break; S.k={...S.k,kind:"uygulama",productId:p.id,qty:String(stepOf(p)),date:today()}; S.err={}; go("kayit"); window.scrollTo(0,0); break; }
+    case "minus": { const p=prod(b.dataset.id); if(!p) break; S.k={...S.k,kind:"uygulama",productId:p.id,qty:String(stepOf(p)),adet:"",date:today()}; S.err={}; go("kayit"); window.scrollTo(0,0); break; }
     case "yedekIndir": await exportBackup(); break;
     case "yedekYukle": document.getElementById("restoreFile").click(); break;
     case "restoreCancel": S.restore=null; render(); break;
@@ -1712,7 +1727,7 @@ async function saveMove(){
   if(k.kind==="uygulama"){ m.sections=[...k.sections]; if(p.type==="ilac"&&String(k.target||"").trim()) m.target=String(k.target).trim(); if(showWeather(p)&&(k.wind||k.temp!=="")) m.weather={wind:k.wind||"",temp:k.temp!==""&&!isNaN(num(k.temp))?num(k.temp):""}; }
   if(k.photos.length){ if(!(await storePhotos(k.photos))) return; m.photos=k.photos.map(x=>x.id); }
   if(await write("move","set",m)){
-    S.k={...S.k,qty:"",total:"",note:"",counted:"",supplier:"",wind:"",temp:"",target:"",photos:[]};
+    S.k={...S.k,qty:"",adet:"",total:"",note:"",counted:"",supplier:"",wind:"",temp:"",target:"",photos:[]};
     toast(k.kind==="giris"?"Stok girişi kaydedildi":k.kind==="uygulama"?"Uygulama kaydedildi":"Sayım düzeltmesi kaydedildi"); render();
   }
 }
