@@ -1271,7 +1271,7 @@ const AMETH_LONG={t5:"5 tonluk tank: damladan, tüm bölümler aynı anda",t100:
 const SOLU=20; // 100 litre soğuk suda güvenle eriyen gübre (kg)
 function apCfg(sid){
   const sec=S.settings.sections.find(s=>s.id===sid)||{dekar:0}, dk=Number(sec.dekar)||0, tr=Math.round(dk*1000/64);
-  const d={big:tr,sap:tr,foliarL:Math.max(100,Math.round(dk*83/100)*100),secs:6,perFill:2,apps:2,yapps:1,injL:2,injSec:20,rods:2};
+  const d={big:tr,sap:tr,foliarL:Math.max(100,Math.round(dk*83/100)*100),secs:6,perFill:2,apps:2,yapps:1,injL:2,injSec:20,rods:2,injTank:0};
   const o=(S.settings.apply||{})[sid]||{}, r={...d}; Object.keys(d).forEach(k=>{ const v=Number(o[k]); if(o[k]!==""&&o[k]!=null&&isFinite(v)&&v>=0) r[k]=v; }); return r;
 }
 function pMeth(sid,p){ const o=((S.settings.pmeth||{})[sid]||{})[p.id]; if(o) return o; return p.method==="yaprak"?"yaprak":p.method==="damlama"?"t5":"toprak"; }
@@ -1341,13 +1341,13 @@ function tankView(sid,m){
 }
 function cubukView(sid,c){
   const rec=(S.settings.cubuk||{})[sid]||{}, list=Object.entries(rec).map(([id,q])=>({p:prod(id),q:Number(q)||0})).filter(x=>x.p);
-  const water=c.sap*c.injL, tot=kgOf(list), gl=water>0?tot*1000/water:0, perSap=gl*c.injL;
+  const water=c.sap*c.injL, tankW=c.injTank>0?c.injTank:water, tot=kgOf(list), gl=tankW>0?tot*1000/tankW:0, perSap=gl*c.injL;
   const hours=c.sap/Math.max(1,c.rods)*c.injSec/3600, hoursW=hours*1.3;
   const opts=[...S.products].filter(p=>p.type==="gubre").sort((a,b)=>a.name.localeCompare(b.name,"tr"));
-  let h=`<div class="tcfg">${cfgIn(sid,"sap","Fidan sayısı","")}${cfgIn(sid,"injL","Fidan başına su","litre")}${cfgIn(sid,"injSec","Fidan başına süre","saniye")}${cfgIn(sid,"rods","Çubuk sayısı","aynı anda çalışan")}</div>
-    <p class="muted" style="font-size:.82rem;margin:0 0 10px">Destek uygulamasıdır; asıl gübre damladan gider. Gerekli su ${nf(water)} litre (2 tonluk depo ${nf(water/2000,2)} dolum). Süre yaklaşık ${nf(hours,1)} saat, geçişlerle ${nf(hoursW,1)} saat. Çubuğu bir kez kovaya 20 saniye akıtıp debiyi ölçün.</p>`;
+  let h=`<div class="tcfg">${cfgIn(sid,"sap","Fidan sayısı","")}${cfgIn(sid,"injL","Fidan başına su","litre")}${cfgIn(sid,"injSec","Fidan başına süre","saniye")}${cfgIn(sid,"rods","Çubuk sayısı","aynı anda çalışan")}${cfgIn(sid,"injTank","Tanka konan su","litre; boş bırakılırsa fidanlara yetecek kadar")}</div>
+    <p class="muted" style="font-size:.82rem;margin:0 0 10px">Destek uygulamasıdır; asıl gübre damladan gider. Fidanlara giden su ${nf(water)} litre (2 tonluk depo ${nf(water/2000,2)} dolum).${tankW>water?` Tankta ${nf(tankW-water)} litre artar; büyük ağaç diplerine verebilirsiniz.`:tankW<water?` <span class="low">Tanktaki ${nf(tankW)} litre bütün fidanlara yetmez.</span>`:""} Süre yaklaşık ${nf(hours,1)} saat, geçişlerle ${nf(hoursW,1)} saat. Çubuğu bir kez kovaya 20 saniye akıtıp debiyi ölçün.</p>`;
   h+=`<h4 class="gh">Depoya konacaklar</h4>`;
-  h+= list.length?`<div class="list">${list.map(x=>`<div class="item"><div class="main"><div class="t">${esc(x.p.name)}</div><div class="s">${stockLine(x,x.q)}${water>0?` · fidan başına ${nf(x.q*1000/c.sap,1)} ${x.p.unit==="lt"?"ml":"g"}`:""}</div></div>
+  h+= list.length?`<div class="list">${list.map(x=>`<div class="item"><div class="main"><div class="t">${esc(x.p.name)}</div><div class="s">${stockLine(x,x.q)}${water>0?` · fidan başına ${nf(x.q*1000/tankW*c.injL,1)} ${x.p.unit==="lt"?"ml":"g"}`:""}</div></div>
       <div class="r" style="flex-direction:row;align-items:center;gap:6px"><input type="number" inputmode="decimal" min="0" step="any" style="width:90px;text-align:right" data-cb="${x.p.id}" value="${x.q}" aria-label="${esc(x.p.name)} miktarı"><span class="pu">${esc(x.p.unit)}</span><button class="tdel" data-act="cbDel" data-id="${x.p.id}" aria-label="${esc(x.p.name)} çıkar">×</button></div></div>`).join("")}</div>`:`<p class="muted">Henüz ürün eklenmedi.</p>`;
   h+=`<div class="row" style="margin-top:10px;flex-wrap:nowrap;gap:8px"><select data-f="pl.cbP" aria-label="Ürün"><option value="">Ürün seçin</option>${opts.map(p=>`<option value="${p.id}" ${S.pl.cbP===p.id?"selected":""}>${esc(p.name)} (depoda ${nf(stockOf(p.id))} ${esc(p.unit)})</option>`).join("")}</select>
     <input type="number" inputmode="decimal" min="0" step="any" style="width:90px" data-f="pl.cbK" value="${esc(S.pl.cbK||"")}" placeholder="kg / lt" aria-label="Miktar"><button class="btn" data-act="cbAdd">Ekle</button></div>`;
@@ -1355,8 +1355,9 @@ function cubukView(sid,c){
     const lvl=gl>15?"bad":gl>10?"warn":"ok";
     h+=`<div class="note ${lvl}"><b>Yoğunluk: litreye ${nf(gl,1)} gram</b> (yaklaşık %${nf(gl/10,2)}) · fidan başına ${nf(perSap,0)} gram.<br>${lvl==="bad"?"Fazla yoğun; genç kökler yanabilir. Toplamı azaltın ya da fidan başına suyu artırın.":lvl==="warn"?"Üst sınıra yakın. Fidanlar çok gençse azaltın.":"Güvenli aralıkta (litreye 5–10 gram önerilir, 15 grama kadar çıkılabilir)."}</div>`;
     h+=mixWarn(list);
-    if(gl<15&&water>0) h+=`<p class="muted" style="font-size:.82rem;margin:6px 0 0">Bu su miktarıyla tanka en fazla yaklaşık ${nf(water*15/1000,0)} kg gübre konabilir.</p>`;
   }
+  if(tankW>0) h+=`<div class="pnote"><b>${nf(tankW)} litre suya en fazla yaklaşık ${nf(tankW*15/1000,0)} kg gübre</b> (litreye 15 gram; önerilen ${nf(tankW*5/1000,0)}–${nf(tankW*10/1000,0)} kg). Sıvı ürünlerde litre, kilo gibi sayılır; katı ve sıvıların toplamı bu sınırı geçmemeli.
+    <ol style="margin:8px 0 0;padding-left:20px;font-size:.88rem"><li>Önce tankı suyla doldurun, karıştırıcıyı çalıştırın.</li><li>Katı gübreleri ayrı bir kovada suyla eritip tanka dökün, teker teker.</li><li>Sıvıları en son ekleyin.</li><li>Karıştırıcı dibe çökmeyi önler ama kimyasal topaklanmayı önlemez; ilk seferde kovada küçük bir deneme yapın.</li></ol></div>`;
   return h;
 }
 
