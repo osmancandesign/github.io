@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#326789">
+<meta name="theme-color" content="#0295A9">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,11 +15,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#E9EEF2; --surface:#FFFFFF; --surface-2:#F4F7FA; --ink:#142635; --muted:#4F6375; --line:#D3DDE6;
-  --pist:#78A6C8; --pist-deep:#326789; --pist-soft:#DDE9F2;
-  --hull:#B83A2E; --hull-soft:#FBE5E2; --warn:#7A4A0E; --warn-soft:#FFF1DA;
-  --head:#326789; --head-2:#2A5875; --orange:#FFFFFF;
-  --coral:#E65C4F; --peach:#78A6C8; --mint:#78A6C8; --navy:#0F2A3C; --tabon:#E9EEF2; --tabtx:#326789; --coraltx:#FFFFFF;
+  --bg:#F1F8F9; --surface:#FFFFFF; --surface-2:#F6FBFC; --ink:#12282E; --muted:#4B6268; --line:#D2E5E8;
+  --pist:#12ADC1; --pist-deep:#027A8C; --pist-soft:#DDF2F5;
+  --hull:#B83A2E; --hull-soft:#FBE5E2; --warn:#6B5200; --warn-soft:#FFF4CC;
+  --head:#0295A9; --head-2:#027A8C; --orange:#FFFFFF;
+  --coral:#FDD037; --peach:#FDD037; --mint:#12ADC1; --navy:#10262C; --tabon:#FFFFFF; --tabtx:#027A8C; --coraltx:#1B2A30;
   --on-accent:#FFFFFF;
   color-scheme: light;
   box-sizing:border-box;
@@ -28,22 +28,22 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F1C26; --surface:#162836; --surface-2:#12222E; --ink:#E9EEF2; --muted:#A3B5C4; --line:#24394A;
-    --pist:#78A6C8; --pist-deep:#78A6C8; --pist-soft:#1E3A4F;
-    --hull:#F08A80; --hull-soft:#3A1F1C; --warn:#F2C98A; --warn-soft:#3A2E1A;
-    --head:#24506B; --head-2:#1C4058; --orange:#FFFFFF;
-    --coral:#E65C4F; --peach:#78A6C8; --mint:#78A6C8; --navy:#0F2A3C; --tabon:#E9EEF2; --tabtx:#326789; --coraltx:#FFFFFF;
-    --on-accent:#0F1C26;
+    --bg:#0C1D21; --surface:#13292E; --surface-2:#102428; --ink:#EAF6F8; --muted:#9FBCC2; --line:#21414A;
+    --pist:#12ADC1; --pist-deep:#12ADC1; --pist-soft:#173B42;
+    --hull:#F08A80; --hull-soft:#3A1F1C; --warn:#FDD037; --warn-soft:#3A3214;
+    --head:#03606E; --head-2:#024F5B; --orange:#FFFFFF;
+    --coral:#FDD037; --peach:#FDD037; --mint:#12ADC1; --navy:#10262C; --tabon:#FFFFFF; --tabtx:#027A8C; --coraltx:#1B2A30;
+    --on-accent:#0C1D21;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F1C26; --surface:#162836; --surface-2:#12222E; --ink:#E9EEF2; --muted:#A3B5C4; --line:#24394A;
-  --pist:#78A6C8; --pist-deep:#78A6C8; --pist-soft:#1E3A4F;
-  --hull:#F08A80; --hull-soft:#3A1F1C; --warn:#F2C98A; --warn-soft:#3A2E1A;
-  --head:#24506B; --head-2:#1C4058; --orange:#FFFFFF;
-  --coral:#E65C4F; --peach:#78A6C8; --mint:#78A6C8; --navy:#0F2A3C; --tabon:#E9EEF2; --tabtx:#326789; --coraltx:#FFFFFF;
-  --on-accent:#0F1C26;
+  --bg:#0C1D21; --surface:#13292E; --surface-2:#102428; --ink:#EAF6F8; --muted:#9FBCC2; --line:#21414A;
+  --pist:#12ADC1; --pist-deep:#12ADC1; --pist-soft:#173B42;
+  --hull:#F08A80; --hull-soft:#3A1F1C; --warn:#FDD037; --warn-soft:#3A3214;
+  --head:#03606E; --head-2:#024F5B; --orange:#FFFFFF;
+  --coral:#FDD037; --peach:#FDD037; --mint:#12ADC1; --navy:#10262C; --tabon:#FFFFFF; --tabtx:#027A8C; --coraltx:#1B2A30;
+  --on-accent:#0C1D21;
   color-scheme: dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -62,8 +62,8 @@ header.top .inner{display:flex;align-items:center;justify-content:space-between;
 .logo{width:40px;height:40px;flex:none;border-radius:11px;background:#FFFFFF;display:grid;place-items:center}
 .logo svg{width:24px;height:24px}
 .brand h1{font-size:1.12rem;margin:0;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{font-size:.68rem;font-weight:700;background:rgba(255,255,255,.16);color:#D6E4EE;padding:2px 9px;border-radius:999px;letter-spacing:0}
-.brand small{display:block;color:#D6E4EE;font-size:.76rem;font-weight:500;margin-top:1px}
+.pill{font-size:.68rem;font-weight:700;background:rgba(255,255,255,.16);color:#E6F7F9;padding:2px 9px;border-radius:999px;letter-spacing:0}
+.brand small{display:block;color:#E6F7F9;font-size:.76rem;font-weight:500;margin-top:1px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .hbtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;padding:8px 12px;font-weight:700;font-size:.82rem;cursor:pointer}
 .hbtn.orange{background:var(--coral);border-color:var(--coral);color:var(--coraltx)}
@@ -72,7 +72,7 @@ header.top .actions{display:none}
 
 nav.tabs{background:var(--head-2)}
 nav.tabs .inner{display:flex;gap:6px;padding-top:6px;padding-bottom:6px}
-nav.tabs a{text-decoration:none;color:#D6E4EE;font-weight:700;font-size:.9rem;padding:9px 14px;border-radius:9px;display:flex;align-items:center;gap:7px}
+nav.tabs a{text-decoration:none;color:#E6F7F9;font-weight:700;font-size:.9rem;padding:9px 14px;border-radius:9px;display:flex;align-items:center;gap:7px}
 nav.tabs a .ic{font-size:1.05rem;line-height:1}
 .ic,.mi,.padd span:first-child{filter:grayscale(1)}
 nav.tabs a[aria-current="page"]{background:var(--tabon);color:var(--tabtx)}
@@ -244,7 +244,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .scan[hidden]{display:none}
 .scan-in{position:relative;width:min(92vw,520px);display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-align:center}
 .scan-in video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
-.scan-frame{position:absolute;top:18%;left:20%;width:60%;aspect-ratio:1;border:3px solid #78A6C8;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
+.scan-frame{position:absolute;top:18%;left:20%;width:60%;aspect-ratio:1;border:3px solid #12ADC1;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
 .scan-in p{margin:0;font-weight:600}
 .scannew{border:2px solid var(--pist)}
 .sub2{margin-top:6px;padding-top:10px;border-top:1px dashed var(--line);font-size:.88rem}
@@ -271,7 +271,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lab{display:flex;gap:3mm;align-items:center;border:1px dashed #999;border-radius:2mm;padding:2.5mm;height:30mm;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid;color:#111;overflow:hidden}
 .lab .qr{width:24mm;height:24mm;flex:none}.lab .qr svg{width:100%;height:100%}
 .lab .lt{min-width:0;display:flex;flex-direction:column;gap:1mm;font-family:Arial,Helvetica,sans-serif}
-.lab .lt b{font-size:9.5pt;line-height:1.15}.lab .lt small{font-size:7.5pt;color:#333}.lab .lt .bp{color:#326789;font-weight:700}
+.lab .lt b{font-size:9.5pt;line-height:1.15}.lab .lt small{font-size:7.5pt;color:#333}.lab .lt .bp{color:#027A8C;font-weight:700}
 @media screen and (max-width:560px){.labels{grid-template-columns:minmax(0,1fr)!important}}
 @media print{.labels{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3mm!important;padding:0 2mm 0 0!important}}
 .pnote{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
@@ -285,7 +285,7 @@ textarea[data-f]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(
 <body>
 <header class="top"><div class="inner">
   <div class="brand">
-    <div class="logo" id="hlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#326789" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 5 4 5c0 5 3 8 8 7zM12 15c0-4 3-6 8-6 0 5-3 7-8 6z" fill="#78A6C8"/></svg></div>
+    <div class="logo" id="hlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#027A8C" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 5 4 5c0 5 3 8 8 7zM12 15c0-4 3-6 8-6 0 5-3 7-8 6z" fill="#12ADC1"/></svg></div>
     <div><h1>Barakpista Bahçe Yönetim</h1><small>Gübre ve ilaç stoğu, uygulama ve hasat bekleme takibi</small></div>
   </div>
   <div class="actions" id="hactions"></div>
@@ -1525,15 +1525,15 @@ function buildReport(){
   return rep;
 }
 function reportDoc(rep){
-  const th="text-align:left;padding:6px 6px;border-bottom:1.5px solid #326789;background:#E9EEF2;font-size:10.5px;color:#111111";
+  const th="text-align:left;padding:6px 6px;border-bottom:1.5px solid #027A8C;background:#E3F4F6;font-size:10.5px;color:#111111";
   const td="padding:5px 6px;border-bottom:1px solid #DDDDDD;font-size:10.5px;vertical-align:top";
   const tbl=(cols,rows,total)=>`<table style="width:100%;border-collapse:collapse;margin-top:6px"><thead><tr>${cols.map(c=>`<th style="${th}${c[1]?";text-align:right":""}">${esc(c[0])}</th>`).join("")}</tr></thead><tbody>
     ${rows.map(r=>`<tr>${r.map((v,i)=>`<td style="${td}${cols[i]&&cols[i][1]?";text-align:right;white-space:nowrap":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}
-    ${total?`<tr>${total.map((v,i)=>`<td style="${td};font-weight:bold;border-top:1.5px solid #326789${cols[i]&&cols[i][1]?";text-align:right;white-space:nowrap":""}">${esc(v)}</td>`).join("")}</tr>`:""}</tbody></table>`;
+    ${total?`<tr>${total.map((v,i)=>`<td style="${td};font-weight:bold;border-top:1.5px solid #027A8C${cols[i]&&cols[i][1]?";text-align:right;white-space:nowrap":""}">${esc(v)}</td>`).join("")}</tr>`:""}</tbody></table>`;
   return `<div style="font-family:Arial,Helvetica,sans-serif;color:#111111">
     <table style="width:100%;border-collapse:collapse"><tr><td style="vertical-align:middle">${S.logo?`<img src="${esc(S.logo)}" style="max-height:60px;max-width:180px" alt="">`:`<b style="font-size:16px">Barak Pista</b>`}</td>
       <td style="text-align:right;vertical-align:middle"><div style="font-size:17px;font-weight:bold">${esc(rep.title)}</div><div style="font-size:11px;margin-top:2px">${esc(rep.sub)}</div><div style="font-size:10px;color:#666666;margin-top:2px">Hazırlanma: ${fmtDate(today())}</div></td></tr></table>
-    <div style="border-top:2px solid #78A6C8;margin:10px 0 4px"></div>
+    <div style="border-top:2px solid #12ADC1;margin:10px 0 4px"></div>
     ${rep.rows.length?tbl(rep.cols,rep.rows,rep.total):`<p style="font-size:12px">Bu filtrede kayıt yok.</p>`}
     ${rep.extra.filter(x=>x.rows.length).map(x=>`<div style="font-size:12px;font-weight:bold;margin-top:16px">${esc(x.title)}</div>${tbl(x.cols,x.rows,x.total)}`).join("")}
     ${rep.notes.length?`<div style="font-size:9.5px;color:#666666;margin-top:12px">${rep.notes.map(esc).join("<br>")}</div>`:""}
