@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4F7A28">
+<meta name="theme-color" content="#103754">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,10 +15,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F4F8EE; --surface:#FFFFFF; --surface-2:#F8FBF3; --ink:#1E2A14; --muted:#5E6B52; --line:#DDE7CF;
-  --pist:#93C572; --pist-deep:#4F7A28; --pist-soft:#EAF3DC;
-  --hull:#C8102E; --hull-soft:#FCEBEE; --warn:#5C5320; --warn-soft:#F4F1E1;
-  --head:#4F7A28; --head-2:#3F6420; --orange:#FFFFFF;
+  --bg:#EEF7F5; --surface:#FFFFFF; --surface-2:#F5FAF9; --ink:#0F2638; --muted:#4D6474; --line:#D2E6E2;
+  --pist:#97D3CB; --pist-deep:#103754; --pist-soft:#E2F3F0;
+  --hull:#B9452D; --hull-soft:#FDE6DF; --warn:#7A4A0E; --warn-soft:#FFF0D6;
+  --head:#103754; --head-2:#0C2B42; --orange:#FFFFFF;
+  --coral:#F17961; --peach:#FECE8C; --mint:#97D3CB; --navy:#103754;
   --on-accent:#FFFFFF;
   color-scheme: light;
   box-sizing:border-box;
@@ -27,20 +28,22 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#11170C; --surface:#1A2313; --surface-2:#141C0F; --ink:#EEF4E6; --muted:#A7B49A; --line:#2E3B24;
-    --pist:#A8D27F; --pist-deep:#B9DE92; --pist-soft:#263519;
-    --hull:#FF6B81; --hull-soft:#3A1A20; --warn:#E3DCA6; --warn-soft:#2E2B18;
-    --head:#2F4A18; --head-2:#243A12; --orange:#FFFFFF;
-    --on-accent:#14200B;
+    --bg:#0A1A26; --surface:#102435; --surface-2:#0D1F2E; --ink:#E8F3F1; --muted:#9DB4BF; --line:#1F3B50;
+    --pist:#97D3CB; --pist-deep:#97D3CB; --pist-soft:#153A45;
+    --hull:#F59A86; --hull-soft:#3A1F1A; --warn:#FECE8C; --warn-soft:#3A2E1A;
+    --head:#0C2B42; --head-2:#08202F; --orange:#FFFFFF;
+    --coral:#F17961; --peach:#FECE8C; --mint:#97D3CB; --navy:#103754;
+    --on-accent:#103754;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#11170C; --surface:#1A2313; --surface-2:#141C0F; --ink:#EEF4E6; --muted:#A7B49A; --line:#2E3B24;
-  --pist:#A8D27F; --pist-deep:#B9DE92; --pist-soft:#263519;
-  --hull:#FF6B81; --hull-soft:#3A1A20; --warn:#E3DCA6; --warn-soft:#2E2B18;
-  --head:#2F4A18; --head-2:#243A12; --orange:#FFFFFF;
-  --on-accent:#14200B;
+  --bg:#0A1A26; --surface:#102435; --surface-2:#0D1F2E; --ink:#E8F3F1; --muted:#9DB4BF; --line:#1F3B50;
+  --pist:#97D3CB; --pist-deep:#97D3CB; --pist-soft:#153A45;
+  --hull:#F59A86; --hull-soft:#3A1F1A; --warn:#FECE8C; --warn-soft:#3A2E1A;
+  --head:#0C2B42; --head-2:#08202F; --orange:#FFFFFF;
+  --coral:#F17961; --peach:#FECE8C; --mint:#97D3CB; --navy:#103754;
+  --on-accent:#103754;
   color-scheme: dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -53,26 +56,26 @@ a{color:var(--pist-deep)}
 :focus-visible{outline:3px solid var(--pist);outline-offset:2px}
 .inner{max-width:1040px;margin:0 auto;padding:0 16px}
 
-header.top{background:var(--head);color:#fff;border-bottom:1px solid rgba(255,255,255,.14)}
+header.top{background:var(--head);color:#fff;border-bottom:3px solid var(--peach)}
 header.top .inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{width:40px;height:40px;flex:none;border-radius:11px;background:#FFFFFF;display:grid;place-items:center}
 .logo svg{width:24px;height:24px}
 .brand h1{font-size:1.12rem;margin:0;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{font-size:.68rem;font-weight:700;background:rgba(255,255,255,.16);color:#D1FAE5;padding:2px 9px;border-radius:999px;letter-spacing:0}
-.brand small{display:block;color:#E3F0D2;font-size:.76rem;font-weight:500;margin-top:1px}
+.pill{font-size:.68rem;font-weight:700;background:rgba(255,255,255,.16);color:#CDEBE6;padding:2px 9px;border-radius:999px;letter-spacing:0}
+.brand small{display:block;color:#CDE8E3;font-size:.76rem;font-weight:500;margin-top:1px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .hbtn{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;padding:8px 12px;font-weight:700;font-size:.82rem;cursor:pointer}
-.hbtn.orange{background:#FFFFFF;border-color:#FFFFFF;color:#3F6420}
+.hbtn.orange{background:var(--coral);border-color:var(--coral);color:var(--navy)}
 header.top .actions{display:none}
 @media (min-width:860px){header.top .actions{display:flex}.mob-only{display:none}}
 
 nav.tabs{background:var(--head-2)}
 nav.tabs .inner{display:flex;gap:6px;padding-top:6px;padding-bottom:6px}
-nav.tabs a{text-decoration:none;color:#D6E8C2;font-weight:700;font-size:.9rem;padding:9px 14px;border-radius:9px;display:flex;align-items:center;gap:7px}
+nav.tabs a{text-decoration:none;color:#CFE9E5;font-weight:700;font-size:.9rem;padding:9px 14px;border-radius:9px;display:flex;align-items:center;gap:7px}
 nav.tabs a .ic{font-size:1.05rem;line-height:1}
 .ic,.mi,.padd span:first-child{filter:grayscale(1)}
-nav.tabs a[aria-current="page"]{background:#FFFFFF;color:#3F6420}
+nav.tabs a[aria-current="page"]{background:var(--mint);color:var(--navy)}
 @media (max-width:700px){
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 16px rgba(0,0,0,.18)}
   nav.tabs .inner{padding:6px 6px;gap:2px}
@@ -125,7 +128,7 @@ textarea{min-height:68px;resize:vertical}
 @media (max-width:420px){.fields.stack{grid-template-columns:1fr}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:.9rem;min-height:44px}
-.chip[aria-pressed="true"]{background:var(--pist-deep);color:var(--on-accent);border-color:var(--pist-deep)}
+.chip[aria-pressed="true"]{background:var(--mint);color:var(--navy);border-color:var(--mint)}
 
 .note{border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:12px;font-weight:500}
 .note.warn{background:var(--warn-soft);color:var(--warn)}
@@ -241,7 +244,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .scan[hidden]{display:none}
 .scan-in{position:relative;width:min(92vw,520px);display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-align:center}
 .scan-in video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
-.scan-frame{position:absolute;top:18%;left:20%;width:60%;aspect-ratio:1;border:3px solid #93C572;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
+.scan-frame{position:absolute;top:18%;left:20%;width:60%;aspect-ratio:1;border:3px solid #97D3CB;border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
 .scan-in p{margin:0;font-weight:600}
 .scannew{border:2px solid var(--pist)}
 .sub2{margin-top:6px;padding-top:10px;border-top:1px dashed var(--line);font-size:.88rem}
@@ -253,7 +256,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .prow .pin{display:flex;gap:8px}.prow .pin .f{width:120px}
 @media (max-width:560px){.prow{grid-template-columns:1fr}.prow .pin .f{flex:1;width:auto}}
 .usebar{margin-bottom:14px}
-.usebig{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;font-size:1.1rem;text-decoration:none}
+.usebig{background:var(--coral)!important;border-color:var(--coral)!important;color:var(--navy)!important;display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;font-size:1.1rem;text-decoration:none}
 .bigscan{min-height:64px;font-size:1.15rem;display:flex;align-items:center;justify-content:center;gap:10px}
 .favs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fav{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;min-height:64px;cursor:pointer;color:var(--ink);font:inherit}
@@ -268,7 +271,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lab{display:flex;gap:3mm;align-items:center;border:1px dashed #999;border-radius:2mm;padding:2.5mm;height:30mm;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid;color:#111;overflow:hidden}
 .lab .qr{width:24mm;height:24mm;flex:none}.lab .qr svg{width:100%;height:100%}
 .lab .lt{min-width:0;display:flex;flex-direction:column;gap:1mm;font-family:Arial,Helvetica,sans-serif}
-.lab .lt b{font-size:9.5pt;line-height:1.15}.lab .lt small{font-size:7.5pt;color:#333}.lab .lt .bp{color:#4F7A28;font-weight:700}
+.lab .lt b{font-size:9.5pt;line-height:1.15}.lab .lt small{font-size:7.5pt;color:#333}.lab .lt .bp{color:#103754;font-weight:700}
 @media screen and (max-width:560px){.labels{grid-template-columns:minmax(0,1fr)!important}}
 @media print{.labels{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3mm!important;padding:0 2mm 0 0!important}}
 .pnote{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
@@ -282,7 +285,7 @@ textarea[data-f]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(
 <body>
 <header class="top"><div class="inner">
   <div class="brand">
-    <div class="logo" id="hlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#4F7A28" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 5 4 5c0 5 3 8 8 7zM12 15c0-4 3-6 8-6 0 5-3 7-8 6z" fill="#93C572"/></svg></div>
+    <div class="logo" id="hlogo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="#103754" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 12C12 7 8 5 4 5c0 5 3 8 8 7zM12 15c0-4 3-6 8-6 0 5-3 7-8 6z" fill="#97D3CB"/></svg></div>
     <div><h1>Barakpista Bahçe Yönetim</h1><small>Gübre ve ilaç stoğu, uygulama ve hasat bekleme takibi</small></div>
   </div>
   <div class="actions" id="hactions"></div>
@@ -1522,15 +1525,15 @@ function buildReport(){
   return rep;
 }
 function reportDoc(rep){
-  const th="text-align:left;padding:6px 6px;border-bottom:1.5px solid #4F7A28;background:#EAF3DC;font-size:10.5px;color:#111111";
+  const th="text-align:left;padding:6px 6px;border-bottom:1.5px solid #103754;background:#E2F3F0;font-size:10.5px;color:#111111";
   const td="padding:5px 6px;border-bottom:1px solid #DDDDDD;font-size:10.5px;vertical-align:top";
   const tbl=(cols,rows,total)=>`<table style="width:100%;border-collapse:collapse;margin-top:6px"><thead><tr>${cols.map(c=>`<th style="${th}${c[1]?";text-align:right":""}">${esc(c[0])}</th>`).join("")}</tr></thead><tbody>
     ${rows.map(r=>`<tr>${r.map((v,i)=>`<td style="${td}${cols[i]&&cols[i][1]?";text-align:right;white-space:nowrap":""}">${esc(v)}</td>`).join("")}</tr>`).join("")}
-    ${total?`<tr>${total.map((v,i)=>`<td style="${td};font-weight:bold;border-top:1.5px solid #4F7A28${cols[i]&&cols[i][1]?";text-align:right;white-space:nowrap":""}">${esc(v)}</td>`).join("")}</tr>`:""}</tbody></table>`;
+    ${total?`<tr>${total.map((v,i)=>`<td style="${td};font-weight:bold;border-top:1.5px solid #103754${cols[i]&&cols[i][1]?";text-align:right;white-space:nowrap":""}">${esc(v)}</td>`).join("")}</tr>`:""}</tbody></table>`;
   return `<div style="font-family:Arial,Helvetica,sans-serif;color:#111111">
     <table style="width:100%;border-collapse:collapse"><tr><td style="vertical-align:middle">${S.logo?`<img src="${esc(S.logo)}" style="max-height:60px;max-width:180px" alt="">`:`<b style="font-size:16px">Barak Pista</b>`}</td>
       <td style="text-align:right;vertical-align:middle"><div style="font-size:17px;font-weight:bold">${esc(rep.title)}</div><div style="font-size:11px;margin-top:2px">${esc(rep.sub)}</div><div style="font-size:10px;color:#666666;margin-top:2px">Hazırlanma: ${fmtDate(today())}</div></td></tr></table>
-    <div style="border-top:2px solid #93C572;margin:10px 0 4px"></div>
+    <div style="border-top:2px solid #97D3CB;margin:10px 0 4px"></div>
     ${rep.rows.length?tbl(rep.cols,rep.rows,rep.total):`<p style="font-size:12px">Bu filtrede kayıt yok.</p>`}
     ${rep.extra.filter(x=>x.rows.length).map(x=>`<div style="font-size:12px;font-weight:bold;margin-top:16px">${esc(x.title)}</div>${tbl(x.cols,x.rows,x.total)}`).join("")}
     ${rep.notes.length?`<div style="font-size:9.5px;color:#666666;margin-top:12px">${rep.notes.map(esc).join("<br>")}</div>`:""}
