@@ -294,6 +294,7 @@ h4.gh{font-size:.92rem;margin:14px 0 8px;font-weight:800;color:var(--pist-deep)}
 .locin{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
 @media (max-width:560px){.locin{grid-template-columns:1fr 1fr}.locin label:last-child{grid-column:1/-1}}
 .tcfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.tqty input{width:78px;padding:4px 6px;font-size:.85rem;display:inline-block;text-align:right}
 .msel{width:auto;min-width:110px;padding:6px 8px;font-size:.8rem}
 </style>
 </head>
@@ -381,7 +382,7 @@ const S = {
   rp:{type:"gubre",sub:"",year:String(new Date().getFullYear()),month:"hepsi",sec:"hepsi",url:"",busy:false}, // PDF rapor
   q:{productId:"",qty:"",price:""}, // depo hızlı giriş
   restore:null,
-  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false,rec:false,newTask:"",tm:"t5",cbP:"",cbK:"",addP:"",extra:[]}, locd:null,
+  pl:{sec:"",tab:"ay",month:new Date().getMonth(),confirm:false,rec:false,newTask:"",tm:"t5",cbP:"",cbK:"",addP:"",extra:[],tkP:"",tkK:""}, locd:null,
   h:{mode:"alan",basis:"donum",productId:"",dose:"",trees:"",sections:[],tank:"",tanks:"1",doseUnit:"ml"},
   p:null, // ürün düzenleyici taslağı
   sec:null, // bölüm düzenleyici taslağı
@@ -1304,7 +1305,13 @@ function tankView(sid,m){
     <p class="sub" style="margin-top:0">${AMETH_LONG[tm]}</p>`;
   const list=items.filter(x=>x.mt===tm);
   const methSel=x=>`<select data-pm="${x.p.id}" aria-label="${esc(x.p.name)} yöntemi" class="msel">${AMETH.filter(a=>a[0]!=="cubuk").map(([v,l])=>`<option value="${v}" ${x.mt===v?"selected":""}>${l}</option>`).join("")}</select>`;
-  const row=(x,main,sub)=>`<div class="item"><div class="main"><div class="t">${esc(x.p.name)}</div><div class="s">Ay toplamı ${q2(x.q,x.p.unit)} · ${stockLine(x,x.q)}</div>${sub?`<div class="s">${sub}</div>`:""}</div><div class="r"><div class="num"><b>${main}</b></div>${methSel(x)}</div></div>`;
+  const row=(x,main,sub)=>`<div class="item"><div class="main"><div class="t">${esc(x.p.name)}</div>
+      <div class="s tqty">Ay toplamı <input type="number" inputmode="decimal" min="0" step="any" data-plan="${x.p.id}" value="${x.q}" aria-label="${esc(x.p.name)} ${MONTHS_FULL[m]} toplamı"> ${esc(x.p.unit)} · ${stockLine(x,x.q)}</div>${sub?`<div class="s">${sub}</div>`:""}</div>
+      <div class="r"><div class="num"><b>${main}</b></div>${methSel(x)}<button class="btn small" data-act="plZero" data-id="${x.p.id}">Bu aydan çıkar</button></div></div>`;
+  const used=new Set(items.map(x=>x.p.id)), opts=[...S.products].filter(p=>p.type==="gubre"&&!used.has(p.id)).sort((a,b)=>(stockOf(b.id)>0)-(stockOf(a.id)>0)||a.name.localeCompare(b.name,"tr"));
+  const adder=`<div class="pnote" style="margin-top:12px"><b>Bu yönteme ürün ekle (${MONTHS_FULL[m]})</b><div class="row" style="margin-top:8px;flex-wrap:nowrap;gap:8px"><select data-f="pl.tkP" aria-label="Ürün"><option value="">Ürün seçin</option>${opts.map(p=>`<option value="${p.id}" ${S.pl.tkP===p.id?"selected":""}>${esc(p.name)} (depoda ${nf(stockOf(p.id))} ${esc(p.unit)})</option>`).join("")}</select>
+    <input type="number" inputmode="decimal" min="0" step="any" style="width:90px" data-f="pl.tkK" value="${esc(S.pl.tkK||"")}" placeholder="ay toplamı" aria-label="Ay toplamı"><button class="btn" data-act="tkAddP">Ekle</button></div>
+    <div class="muted" style="font-size:.8rem;margin-top:6px">Stokta olanlar listenin başında. Miktar, bu ay bu bahçeye verilecek toplamdır.</div></div>`;
   const empty=`<p class="muted">${MONTHS_FULL[m]} planında bu yöntemle verilecek ürün yok. Bir ürünün yöntemini değiştirmek için ürünün yanındaki seçimi kullanın; ürün o yöntemin sekmesine geçer.</p>`;
   if(tm==="t5"){
     h+=`<div class="tcfg">${cfgIn(sid,"apps","Bu ay kaç uygulama","ay toplamı buna bölünür")}</div>`;
@@ -1337,6 +1344,7 @@ function tankView(sid,m){
     if(!list.length) h+=empty; else h+=`<div class="list">${list.map(x=>row(x,dk?`Dekara ${q2(x.q/dk,x.p.unit)}`:q2(x.q,x.p.unit),tr?`Ağaç başına yaklaşık ${q2(x.q/tr,x.p.unit)} (${tr} ağaç)`:"")).join("")}</div>
       <p class="muted" style="font-size:.82rem;margin:8px 0 0">Taç izdüşümüne serpip sığ sürümle karıştırın; kök boğazına yığmayın. Üre açıkta kalırsa azotu havaya uçar, hemen karıştırın ya da yağmurdan önce atın.</p>`;
   } else h+=cubukView(sid,c);
+  if(tm!=="cubuk") h+=adder;
   return h;
 }
 function cubukView(sid,c){
@@ -2108,7 +2116,7 @@ view.addEventListener("change",e=>{
   if(e.target.dataset&&e.target.dataset.f==="labN"){ S.labN=e.target.value; render(); return; }
   const pid=e.target.dataset&&e.target.dataset.plan;
   if(pid){ const sid=S.pl.sec, all={...plans()}, sp={...(all[sid]||{})}; const arr=Array.isArray(sp[pid])?[...sp[pid]]:Array(12).fill(0);
-    arr[S.pl.month]=Math.max(0,num(e.target.value)||0); sp[pid]=arr; all[sid]=sp; S.settings={...S.settings,plans:all}; savePlans().then(ok=>{ if(ok) toast("Plan kaydedildi"); }); return; }
+    arr[S.pl.month]=Math.max(0,num(e.target.value)||0); sp[pid]=arr; all[sid]=sp; S.settings={...S.settings,plans:all}; savePlans().then(ok=>{ if(ok) toast("Plan kaydedildi"); if(S.pl.tab==="tank") render(); }); return; }
   const f=e.target.dataset&&e.target.dataset.f; if(!f) return; setField(f,e.target.value);
   if(e.target.tagName==="SELECT"){ if(f==="k.productId"){ S.err={}; S.k.adet=""; } if(f==="u.productId"){ S.u.adet=""; S.u.qty=""; } if(f.startsWith("rp.")) S.rp.url=""; if(f==="rp.type") S.rp.sub=""; if(f==="q.productId"){ S.q.adet=""; S.q.qty=""; const lp=lastPrice(S.q.productId); S.q.price= lp?String(Math.round(lp*100)/100):""; S.err={}; } render(); } });
 function softRefresh(){
@@ -2231,6 +2239,12 @@ document.addEventListener("click",async e=>{
       if(await saveTaskCfg(sid,{...c,hide:c.hide||[],add:[...(c.add||[]),{key:"o"+uid().slice(0,8),m:S.pl.month,k:"is",t:txt}]})){ S.pl.newTask=""; toast("İş eklendi"); } render(); break; }
     case "plRecAsk": S.pl.rec=true; render(); break;
     case "plTm": S.pl.tm=b.dataset.v; render(); break;
+    case "tkAddP": { const sid=S.pl.sec, pid=S.pl.tkP, v=num(S.pl.tkK), m=S.pl.month; if(!pid){ toast("Önce ürün seçin"); break; } if(!(v>0)){ toast("Ay toplamını yazın"); break; }
+      const all={...plans()}, sp={...(all[sid]||{})}, arr=Array.isArray(sp[pid])?[...sp[pid]]:Array(12).fill(0); arr[m]=v; sp[pid]=arr; all[sid]=sp;
+      const pm={...(S.settings.pmeth||{})}; pm[sid]={...(pm[sid]||{}),[pid]:S.pl.tm};
+      if(await write("settings","set",{...S.settings,plans:all,pmeth:pm})){ S.pl.tkP=""; S.pl.tkK=""; toast("Ürün plana eklendi"); } render(); break; }
+    case "plZero": { const sid=S.pl.sec, pid=b.dataset.id, m=S.pl.month, all={...plans()}, sp={...(all[sid]||{})}; if(!Array.isArray(sp[pid])) break; const arr=[...sp[pid]]; arr[m]=0; sp[pid]=arr; all[sid]=sp;
+      S.settings={...S.settings,plans:all}; if(await savePlans()) toast(MONTHS_FULL[m]+" planından çıkarıldı"); render(); break; }
     case "plAddP": { if(!S.pl.addP){ toast("Önce ürün seçin"); break; } S.pl.extra=[...new Set([...(S.pl.extra||[]),S.pl.addP])]; S.pl.addP=""; toast("Ürün listeye eklendi, miktarını yazın"); render(); break; }
     case "cbAdd": { const sid=S.pl.sec, pid=S.pl.cbP, v=num(S.pl.cbK); if(!pid){ toast("Önce ürün seçin"); break; } if(!(v>0)){ toast("Miktarı yazın"); break; }
       const all={...(S.settings.cubuk||{})}; all[sid]={...(all[sid]||{}),[pid]:v};
