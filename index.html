@@ -1266,8 +1266,8 @@ function recBlock(sid){
 }
 
 /* ---------- tank hesabı: 5 uygulama yöntemi ---------- */
-const AMETH=[["t5","5 ton"],["t100","100 lt"],["yaprak","Yapraktan"],["toprak","Topraktan"],["cubuk","Fidan çubuğu"]];
-const AMETH_LONG={t5:"5 tonluk tank: damladan, tüm bölümler aynı anda",t100:"100 litrelik tank: damladan, bölüm bölüm",yaprak:"2 tonluk tankla yapraktan püskürtme",toprak:"Toprağa serpip sürümle karıştırma",cubuk:"2 tonluk tank ve çubukla fidan diplerine (destek)"};
+const AMETH=[["t5","5 ton"],["t100","100 lt"],["yaprak","Yapraktan"],["toprak","Topraktan"],["cubuk","2 ton (çubuk)"]];
+const AMETH_LONG={t5:"5 tonluk tank: damladan, tüm bölümler aynı anda",t100:"100 litrelik tank: damladan, bölüm bölüm",yaprak:"2 tonluk tankla yapraktan püskürtme",toprak:"Toprağa serpip sürümle karıştırma",cubuk:"2 tonluk tank: çubukla fidan ve ağaç diplerine basınçlı (destek)"};
 const SOLU=20; // 100 litre soğuk suda güvenle eriyen gübre (kg)
 function apCfg(sid){
   const sec=S.settings.sections.find(s=>s.id===sid)||{dekar:0}, dk=Number(sec.dekar)||0, tr=Math.round(dk*1000/64);
