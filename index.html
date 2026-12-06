@@ -1300,7 +1300,7 @@ function tankView(sid,m){
   const c=apCfg(sid), tm=S.pl.tm||"t5";
   const items=[...S.products].filter(p=>planQty(sid,p.id,m)>0).sort((a,b)=>a.name.localeCompare(b.name,"tr")).map(p=>({p,q:planQty(sid,p.id,m),mt:pMeth(sid,p)}));
   const cnt=k=>items.filter(x=>x.mt===k).length;
-  let h=`<div class="seg" role="group" aria-label="Yöntem">${AMETH.map(([v,l])=>`<button data-act="plTm" data-v="${v}" aria-pressed="${tm===v}">${l}${v!=="cubuk"&&cnt(v)?` · ${cnt(v)}`:""}</button>`).join("")}</div>
+  let h=`<div class="seg" role="group" aria-label="Yöntem">${AMETH.map(([v,l])=>`<button data-act="plTm" data-v="${v}" aria-pressed="${tm===v}">${l}${v!=="cubuk"&&cnt(v)?` (${cnt(v)} ürün)`:""}</button>`).join("")}</div>
     <p class="sub" style="margin-top:0">${AMETH_LONG[tm]}</p>`;
   const list=items.filter(x=>x.mt===tm);
   const methSel=x=>`<select data-pm="${x.p.id}" aria-label="${esc(x.p.name)} yöntemi" class="msel">${AMETH.filter(a=>a[0]!=="cubuk").map(([v,l])=>`<option value="${v}" ${x.mt===v?"selected":""}>${l}</option>`).join("")}</select>`;
