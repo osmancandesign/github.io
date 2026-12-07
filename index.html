@@ -297,6 +297,9 @@ h4.gh{font-size:.92rem;margin:14px 0 8px;font-weight:800;color:var(--pist-deep)}
 .tqty input{width:78px;padding:4px 6px;font-size:.85rem;display:inline-block;text-align:right}
 .seg small.segc{display:block;font-size:.7rem;font-weight:600;opacity:.8}
 .msel{width:auto;min-width:110px;padding:6px 8px;font-size:.8rem}
+.task{flex-wrap:wrap}
+.tdose{flex-basis:100%;margin:6px 0 0 32px;padding:8px 10px;border-left:3px solid var(--pist);background:var(--bg-soft,rgba(2,149,169,.06));border-radius:4px;font-size:.82rem}
+.linkbtn{border:0;background:none;color:var(--pist-deep);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 </style>
 </head>
 <body>
@@ -1208,6 +1211,22 @@ function taskWx(sid,t,m){
   if(now.ok) return `<span class="st ok">Bugün uygun${now.why.length?" · "+esc(now.why.join(", ")):""}</span>`;
   return `<span class="st wait">Bugün değil: ${esc(now.why.join(", "))}${f?` · ilk uygun gün ${dayLbl(f.date)}`:" · 7 gün içinde uygun gün yok, ertele"}</span>`;
 }
+/* ---------- ilaç dozu: etiketteki 100 litre dozu bir kez girilir ---------- */
+const DOSE_DEF = {"lusen sc 500":{d:20,u:"ml",phi:10,src:"Bayer etiketi, antepfıstığı karazenk"}};
+function doseOf(p){ const o=(S.settings.dose||{})[p.id]; if(o&&Number(o.d)>0) return o; return DOSE_DEF[p.name.toLocaleLowerCase("tr")]||null; }
+const allFoliarL = () => S.settings.sections.reduce((a,sc)=>a+apCfg(sc.id).foliarL,0);
+function doseBlock(sid,p){
+  const dz=doseOf(p), ed=(S.dzEdit||{})[p.id], dr=(S.dz||{})[p.id]||{};
+  if(!dz||ed) return `<div class="tdose"><div class="muted" style="font-size:.8rem;margin-bottom:6px">${esc(p.name)} için etiketteki antepfıstığı dozunu girin; uygulama tankere ve bahçeye düşen miktarı hesaplar. Antepfıstığında ruhsatlı olduğunu etiketten kontrol edin.</div>
+    <div class="row" style="flex-wrap:nowrap;gap:6px"><input type="number" inputmode="decimal" min="0" step="any" style="width:80px" data-f="dz.${p.id}.d" value="${esc(dr.d!=null?dr.d:(dz?dz.d:""))}" placeholder="doz" aria-label="100 litre dozu">
+    <select data-f="dz.${p.id}.u" style="width:auto" aria-label="Birim">${["ml","g"].map(u=>`<option ${((dr.u||(dz&&dz.u)||(p.unit==="kg"?"g":"ml"))===u)?"selected":""}>${u}</option>`).join("")}</select><span class="muted" style="font-size:.8rem">/100 lt</span>
+    <input type="number" inputmode="numeric" min="0" step="1" style="width:70px" data-f="dz.${p.id}.phi" value="${esc(dr.phi!=null?dr.phi:(dz&&dz.phi!=null?dz.phi:""))}" placeholder="gün" aria-label="Hasat öncesi bekleme günü"><span class="muted" style="font-size:.8rem">gün bekleme</span>
+    <button class="btn small" data-act="doseSave" data-id="${p.id}">Kaydet</button></div></div>`;
+  const c=apCfg(sid), f=v=>v>=1000?nf(v/1000,2)+" "+(dz.u==="g"?"kg":"lt"):nf(v,0)+" "+dz.u;
+  const perApp=dz.d*c.foliarL/100, all=dz.d*allFoliarL()/100, st=stockOf(p.id)*1000, apps=all>0?st/all:0;
+  return `<div class="tdose"><b>100 lt suya ${nf(dz.d)} ${dz.u}</b> · 2 tonluk tankere ${f(dz.d*20)} · bu bahçeye ${f(perApp)} (${nf(c.foliarL)} lt su) · dört bahçeye ${f(all)}
+    <div class="${apps>=1?"muted":"low"}" style="margin-top:2px">Depoda ${nf(stockOf(p.id))} ${esc(p.unit)}: dört bahçeye ${apps>=1?`yaklaşık ${nf(Math.floor(apps*10)/10,1)} uygulamaya yeter`:`bir uygulamaya yetmez, ${f(all-st)} eksik`}.${dz.phi?` Hasattan en az ${dz.phi} gün önce atılmalı.`:""}${dz.src?` <span class="muted">Kaynak: ${esc(dz.src)}.</span>`:""} <button class="linkbtn" data-act="doseEdit" data-id="${p.id}">Dozu değiştir</button></div></div>`;
+}
 function tasksBlock(sid,m,y){
   const list=monthTasks(sid,m), hid=hiddenCount(sid,m), done=list.filter(t=>taskDone(sid,t.key,y)).length;
   return `<div class="tasks"><div class="row space" style="margin-bottom:6px"><h3 style="margin:0">${MONTHS_FULL[m]} işleri</h3><span class="muted" style="font-size:.82rem">${done} / ${list.length} yapıldı</span></div>
@@ -1215,7 +1234,7 @@ function tasksBlock(sid,m,y){
       return `<div class="task${dn?" done":""}"><label class="tchk"><input type="checkbox" data-act="tkDone" data-k="${esc(t.key)}" ${dn?"checked":""}><span><span class="tt">${esc(t.t)}</span>
         <span class="tm"><span class="badge">${TASK_KIND[t.k]||"İş"}</span>${dn?` <span class="muted">${fmtDate(dn)} yapıldı</span>`:""}${p?` <span class="${st>0?"muted":"low"}">${esc(p.name)}: depoda ${nf(st)} ${esc(p.unit)}</span>`:""}</span>
         ${dn?"":taskWx(sid,t,m)}</span></label>
-        <button class="tdel" data-act="tkHide" data-k="${esc(t.key)}" aria-label="${esc(t.t)} işini kaldır" title="Bu bahçeden kaldır">×</button></div>`; }).join(""):`<p class="muted">Bu ay için iş yok.</p>`}
+        <button class="tdel" data-act="tkHide" data-k="${esc(t.key)}" aria-label="${esc(t.t)} işini kaldır" title="Bu bahçeden kaldır">×</button>${p&&t.spray&&!dn?doseBlock(sid,p):""}</div>`; }).join(""):`<p class="muted">Bu ay için iş yok.</p>`}
     <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" data-f="pl.newTask" value="${esc(S.pl.newTask||"")}" placeholder="Bu bahçeye ${MONTHS_FULL[m]} işi ekle" aria-label="Yeni iş"><button class="btn" data-act="tkAdd">Ekle</button></div>
     ${hid?`<button class="btn small" style="margin-top:8px" data-act="tkUnhide">Kaldırılan ${hid} varsayılan işi geri getir</button>`:""}</div>`;
 }
@@ -2087,6 +2106,7 @@ function setField(path,val){
   if(parts[0]==="ryear"){ S.ryear=val; render(); return; }
   if(parts[0]==="kcrop"||parts[0]==="ksec"){ S[parts[0]]=val; render(); return; }
   if(parts[0]==="labN"){ S.labN=val; return; }
+  if(parts[0]==="dz"){ S.dz=S.dz||{}; const o=S.dz[parts[1]]||(S.dz[parts[1]]={}); o[parts[2]]=val; return; }
   if(parts[0]==="loc"){ S.locd=S.locd||{}; const o=S.locd[parts[1]]||(S.locd[parts[1]]={}); o[parts[2]]=val; return; }
   if(parts[0]==="sec"){ const s=S.sec[Number(parts[1])]; s[parts[2]]= parts[2]==="dekar"?val:val; return; }
   const obj=S[parts[0]]; obj[parts[1]]=val;
@@ -2240,6 +2260,12 @@ document.addEventListener("click",async e=>{
       if(await saveTaskCfg(sid,{...c,hide:c.hide||[],add:[...(c.add||[]),{key:"o"+uid().slice(0,8),m:S.pl.month,k:"is",t:txt}]})){ S.pl.newTask=""; toast("İş eklendi"); } render(); break; }
     case "plRecAsk": S.pl.rec=true; render(); break;
     case "plTm": S.pl.tm=b.dataset.v; render(); break;
+    case "doseEdit": S.dzEdit={...(S.dzEdit||{}),[b.dataset.id]:true}; render(); break;
+    case "doseSave": { const id=b.dataset.id, p0=prod(id), cur=doseOf(p0)||{}, d=(S.dz||{})[id]||{};
+      const dv=num(d.d!=null?d.d:cur.d), u=d.u||cur.u||(p0.unit==="kg"?"g":"ml"), phi=num(d.phi!=null?d.phi:cur.phi);
+      if(!(dv>0)){ toast("100 litre dozunu yazın"); break; }
+      const all={...(S.settings.dose||{})}; all[id]={d:dv,u,phi:phi>0?Math.round(phi):0};
+      if(await write("settings","set",{...S.settings,dose:all})){ if(S.dz) delete S.dz[id]; if(S.dzEdit) delete S.dzEdit[id]; toast("Doz kaydedildi"); } render(); break; }
     case "tkAddP": { const sid=S.pl.sec, pid=S.pl.tkP, v=num(S.pl.tkK), m=S.pl.month; if(!pid){ toast("Önce ürün seçin"); break; } if(!(v>0)){ toast("Ay toplamını yazın"); break; }
       const all={...plans()}, sp={...(all[sid]||{})}, arr=Array.isArray(sp[pid])?[...sp[pid]]:Array(12).fill(0); arr[m]=v; sp[pid]=arr; all[sid]=sp;
       const pm={...(S.settings.pmeth||{})}; pm[sid]={...(pm[sid]||{}),[pid]:S.pl.tm};
