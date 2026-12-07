@@ -1143,7 +1143,7 @@ async function setTaskDone(sid,key,y,val){
 function taskProd(t){ for(const n of (t.p||[])){ const p=S.products.find(x=>x.name.toLocaleLowerCase("tr")===n.toLocaleLowerCase("tr")); if(p) return p; } return null; }
 
 /* ---------- hava durumu (Open-Meteo, anahtar gerektirmez) ---------- */
-const DEF_LOC = {lat:37.0097,lon:37.7946,name:"Nizip"};
+const DEF_LOC = {lat:36.9019,lon:37.6933,name:"Çatalca, Nizip"};
 const locOf = sid => { const l=(S.settings.loc||{})[sid]; return l&&isFinite(Number(l.lat))&&isFinite(Number(l.lon))&&String(l.lat)!==""&&String(l.lon)!=="" ? {lat:Number(l.lat),lon:Number(l.lon),name:l.name||""} : {...DEF_LOC,def:1}; };
 const WX = {}; // anahtar: "lat,lon"
 const WX_KEY = LOCAL_KEY+"-wx";
@@ -1881,11 +1881,11 @@ function vAyar(){
 }
 function locBlock(){
   const d=S.locd||{};
-  return `<section class="block"><h2>Bahçe konumları</h2><p class="sub" style="margin-top:0">Gübre planındaki hava durumu bu konuma göre gelir. Boş bırakılan bahçe için Nizip kullanılır. Bahçedeyken “Bulunduğum yer” düğmesine basmanız yeterli.</p>
+  return `<section class="block"><h2>Bahçe konumları</h2><p class="sub" style="margin-top:0">Gübre planındaki hava durumu bu konuma göre gelir. Boş bırakılan bahçe için Çatalca (Nizip) kullanılır. Bahçedeyken “Bulunduğum yer” düğmesine basmanız yeterli.</p>
     ${S.settings.sections.map(sc=>{ const cur={...((S.settings.loc||{})[sc.id]||{}),...(d[sc.id]||{})};
-      return `<div class="locrow"><b>${esc(sc.name)}</b><div class="locin"><label class="f">Enlem<input type="text" inputmode="decimal" data-f="loc.${sc.id}.lat" value="${esc(cur.lat==null?"":cur.lat)}" placeholder="37,0097"></label>
-        <label class="f">Boylam<input type="text" inputmode="decimal" data-f="loc.${sc.id}.lon" value="${esc(cur.lon==null?"":cur.lon)}" placeholder="37,7946"></label>
-        <label class="f">Yer adı<input type="text" data-f="loc.${sc.id}.name" value="${esc(cur.name||"")}" placeholder="Nizip"></label></div>
+      return `<div class="locrow"><b>${esc(sc.name)}</b><div class="locin"><label class="f">Enlem<input type="text" inputmode="decimal" data-f="loc.${sc.id}.lat" value="${esc(cur.lat==null?"":cur.lat)}" placeholder="36,9019"></label>
+        <label class="f">Boylam<input type="text" inputmode="decimal" data-f="loc.${sc.id}.lon" value="${esc(cur.lon==null?"":cur.lon)}" placeholder="37,6933"></label>
+        <label class="f">Yer adı<input type="text" data-f="loc.${sc.id}.name" value="${esc(cur.name||"")}" placeholder="Çatalca, Nizip"></label></div>
         <div><button class="btn small" data-act="locHere" data-id="${sc.id}">Bulunduğum yer</button></div></div>`; }).join("")}
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="locSave">Konumları kaydet</button></div></section>`;
 }
