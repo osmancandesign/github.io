@@ -212,6 +212,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
         <div class="cam" id="cam">
           <video id="vid" playsinline muted></video>
           <div class="frame"><i></i><i></i><i></i><i></i><div class="scan"></div></div>
+          <div id="camName" style="position:absolute;left:10px;bottom:8px;font-size:13px;color:#fff;text-shadow:0 1px 3px #000"></div>
           <div class="idle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/></svg>
             <p>Kamerayı aç ve QR kodu çerçevenin içine getir.</p>
@@ -219,9 +220,12 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
           </div>
         </div>
         <div class="dl" style="display:flex;flex-wrap:wrap">
+          <button class="btn" id="camSw" type="button" hidden>Kamerayı değiştir</button>
           <button class="btn" id="camOff" type="button" hidden>Kamerayı kapat</button>
           <button class="btn" id="imgBtn" type="button">Resimden oku</button>
         </div>
+        <div id="zoomBox" hidden><label class="l" for="zoom">Yakınlaştır</label><input type="range" id="zoom"></div>
+        <p class="help">Görüntü bulanıksa <b>"Kamerayı değiştir"</b>e bas; bazı telefonlarda ilk açılan lens yakını net çekmez. Ekrandaki QR için: ekran parlaklığını artır, telefonu 15–25 cm uzakta tut, yansıma olmasın. QR çerçeveye sığsın ama çok küçük kalmasın.</p>
         <input type="file" id="imgIn" accept="image/*" hidden>
         <div class="note" id="rMsg" hidden></div>
       </section>
@@ -399,11 +403,13 @@ window.addEventListener('hashchange',route);
 let bd=null;
 try{if('BarcodeDetector' in window)BarcodeDetector.getSupportedFormats().then(f=>{if(f.includes('qr_code'))bd=new BarcodeDetector({formats:['qr_code']})}).catch(()=>{})}catch(e){}
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-async function decode(src,w,h,max,inv){
-  if(bd){try{const r=await bd.detect(src);if(r.length&&r[0].rawValue)return r[0].rawValue}catch(e){}}
+async function decode(src,w,h,max,inv,crop,useBd=true){
+  if(bd&&useBd){try{const r=await bd.detect(src);if(r.length&&r[0].rawValue)return r[0].rawValue}catch(e){}}
   if(!w||!h)return null;
-  const k=Math.min(1,max/Math.max(w,h));cv.width=Math.round(w*k);cv.height=Math.round(h*k);
-  cx.drawImage(src,0,0,cv.width,cv.height);
+  let sx=0,sy=0,sw=w,sh=h;
+  if(crop){const c=Math.round(Math.min(w,h)*crop);sx=Math.round((w-c)/2);sy=Math.round((h-c)/2);sw=sh=c}
+  const k=Math.min(1,max/Math.max(sw,sh));cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);
+  cx.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height);
   const d=cx.getImageData(0,0,cv.width,cv.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:inv});
   return r&&r.data?r.data:null;
 }
@@ -418,19 +424,35 @@ function found(t){
   msg('');
 }
 
-let stream=null,timer=null;
-function ui(on){$('cam').classList.toggle('on',on);$('camOff').hidden=!on}
+let stream=null,timer=null,tick=0,cams=[],camIx=0;
+function ui(on){$('cam').classList.toggle('on',on);$('camOff').hidden=!on;if(!on){$('camSw').hidden=true;$('camName').textContent=''}}
 async function startCam(){
   msg('');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return camErr();
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}catch(e){stream=null;return camErr(e)}
+  const base={width:{ideal:1920},height:{ideal:1080}};
+  let id=null;try{id=localStorage.getItem('qr-cam')}catch(e){}
+  const want=cams.length?cams[camIx%cams.length].deviceId:id;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:want?{...base,deviceId:{exact:want}}:{...base,facingMode:{ideal:'environment'}},audio:false})}
+  catch(e){if(want){try{stream=await navigator.mediaDevices.getUserMedia({video:{...base,facingMode:{ideal:'environment'}},audio:false})}catch(e2){stream=null;return camErr(e2)}}else{stream=null;return camErr(e)}}
+  try{const all=await navigator.mediaDevices.enumerateDevices();cams=all.filter(d=>d.kind==='videoinput');
+    const cur=stream.getVideoTracks()[0].getSettings().deviceId;const i=cams.findIndex(d=>d.deviceId===cur);if(i>=0)camIx=i;
+    $('camSw').hidden=cams.length<2;$('camName').textContent=cams.length>1?`Kamera ${camIx+1} / ${cams.length}`:''}catch(e){}
   const v=$('vid');v.srcObject=stream;try{await v.play()}catch(e){}
-  ui(true);loop();
+  ui(true);tick=0;setupTrack();loop();
+}
+function setupTrack(){
+  const tr=stream&&stream.getVideoTracks()[0];$('zoomBox').hidden=true;if(!tr||!tr.getCapabilities)return;
+  let c={};try{c=tr.getCapabilities()}catch(e){}
+  if(c.focusMode&&c.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+  if(c.zoom&&c.zoom.max>c.zoom.min){const z=$('zoom');z.min=c.zoom.min;z.max=Math.min(c.zoom.max,c.zoom.min*5);z.step=c.zoom.step||.1;z.value=c.zoom.min;$('zoomBox').hidden=false;
+    z.oninput=()=>tr.applyConstraints({advanced:[{zoom:+z.value}]}).catch(()=>{})}
 }
 function loop(){
   if(!stream)return;const v=$('vid');
   if(v.readyState<2){timer=setTimeout(loop,200);return}
-  decode(v,v.videoWidth,v.videoHeight,640,'dontInvert').then(t=>{if(!stream)return;if(t){stopCam();found(t)}else timer=setTimeout(loop,180)});
+  const w=v.videoWidth,h=v.videoHeight,m=tick++%3;
+  const job=m===0?decode(v,w,h,800,'dontInvert',.7):m===1?decode(v,w,h,1000,'attemptBoth',.95,false):decode(v,w,h,1200,'attemptBoth',0,false);
+  job.then(t=>{if(!stream)return;if(t){stopCam();found(t)}else timer=setTimeout(loop,120)});
 }
 function stopCam(){clearTimeout(timer);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null;ui(false)}
 function camErr(e){
@@ -440,7 +462,8 @@ function camErr(e){
   else if(e&&e.name==='NotFoundError')msg('Bu cihazda kamera bulunamadı. "Resimden oku"yu kullan.','w');
   else msg('Kamera açılamadı. "Resimden oku"yu kullanabilirsin.','w');
 }
-$('camOn').onclick=startCam;$('camOff').onclick=stopCam;
+$('camOn').onclick=startCam;
+$('camSw').onclick=async()=>{if(cams.length<2)return;camIx=(camIx+1)%cams.length;try{localStorage.setItem('qr-cam',cams[camIx].deviceId)}catch(e){}stopCam();await startCam()};$('camOff').onclick=stopCam;
 $('rAgain').onclick=()=>{$('res').hidden=true;$('rEmpty').hidden=false;startCam()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
 
