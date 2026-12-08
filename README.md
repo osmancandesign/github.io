@@ -9,7 +9,7 @@ Bu depoda tarayıcıda çalışan iki uygulama var. İkisi de kurulum gerektirme
 | Uygulama | Sürüm | Ne işe yarar | Aç |
 |---|---|---|---|
 | **Barak Pista Bahçe Yönetim** | v1.5 | Antep fıstığı bahçeleri için gübre, ilaç, stok, işçilik ve hasat takibi | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
-| **QR Kod Oluşturucu** | v1.0 | Link veya metinden renkli, logolu QR kod üretir; PNG ve SVG indirir | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
+| **QR Kod Oluştur ve Oku** | v1.1 | Renkli, logolu QR kod üretir (PNG/SVG); kamerayla veya resimden QR okur | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
 
 ## Barak Pista Bahçe Yönetim
 
@@ -25,15 +25,21 @@ Antep fıstığı bahçesinin günlük kayıtlarını tek yerde tutar.
 
 Veriler kullanıcının kendi tarayıcısında saklanır.
 
-## QR Kod Oluşturucu
+## QR Kod Oluştur ve Oku
 
+**Oku:**
+- Kamerayla canlı okuma (arka kamera)
+- Galeriden fotoğraf veya ekran görüntüsünden okuma
+- Okunan link önce gösterilir, "Linki aç" ile açılır
+
+**Oluştur:**
 - Link veya metin (Türkçe karakter destekli)
 - QR ve arka plan rengi, hazır renk setleri, şeffaf arka plan
 - Nokta stili (kare, yuvarlak, nokta) ve köşe gözü stili
 - Ortaya logo ekleme; logo eklenince hata toleransı otomatik en yükseğe çıkar
 - Kontrast, ters renk ve kenar boşluğu uyarıları
 - PNG (512–4096 px) ve SVG indirme, SVG kodunu kopyalama
-- Hiçbir veri sunucuya gönderilmez; bir kez açıldıktan sonra internetsiz de çalışır
+- Hiçbir veri sunucuya gönderilmez (okuma dahil); bir kez açıldıktan sonra internetsiz de çalışır
 
 > İpucu: Baskıdan önce QR'ı 2–3 farklı telefonla okutun. En güvenli sonuç: koyu QR, açık zemin, kare stil.
 
@@ -41,7 +47,12 @@ Veriler kullanıcının kendi tarayıcısında saklanır.
 
 Sürüm numaraları GitHub'daki değişiklik kayıtlarına göre gruplanmıştır. En yeni sürüm en üsttedir.
 
-### QR Kod Oluşturucu
+### QR Kod Oluştur ve Oku
+
+**v1.1 — 8 Aralık 2026 · QR okuma**
+- Yeni "Oku" sekmesi: kamerayla canlı okuma ve resimden okuma
+- Okunan linkin adresi gösterilir, "Linki aç" düğmesi
+- Uygulama adı "QR Kod Oluştur ve Oku" oldu
 
 **v1.0 — 8 Aralık 2026**
 - İlk yayın: link/metin, renk seçimi, şeffaf arka plan
@@ -89,7 +100,7 @@ Sürüm numaraları GitHub'daki değişiklik kayıtlarına göre gruplanmıştı
 
 ```
 /            Barak Pista (index.html, manifest.json, sw.js, icons/)
-/qr/         QR Kod Oluşturucu (index.html, manifest.json, sw.js, icons/)
+/qr/         QR Kod Oluştur ve Oku (index.html, manifest.json, sw.js, icons/)
 ```
 
 Site GitHub Pages ile `main` dalından yayınlanır. Bir dosyayı değiştirip `main`'e göndermek, siteyi birkaç dakika içinde günceller.
@@ -107,7 +118,7 @@ This repository hosts two browser-based apps. Neither needs installing; on a pho
 | App | Version | What it does | Open |
 |---|---|---|---|
 | **Barak Pista Orchard Manager** | v1.5 | Fertilizer, spraying, stock, labor and harvest tracking for pistachio orchards (Turkish UI) | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
-| **QR Code Generator** | v1.0 | Creates colored QR codes with an optional center logo; downloads PNG and SVG (Turkish UI) | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
+| **QR Code Generator & Reader** | v1.1 | Creates colored QR codes with an optional logo (PNG/SVG); reads QR codes from the camera or an image (Turkish UI) | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
 
 ## Barak Pista Orchard Manager
 
@@ -123,15 +134,21 @@ Keeps a pistachio orchard's day-to-day records in one place.
 
 Data is stored in the user's own browser.
 
-## QR Code Generator
+## QR Code Generator & Reader
 
+**Read:**
+- Live scanning with the (rear) camera
+- Read from a photo or screenshot
+- The scanned link is shown first, opened with "Open link"
+
+**Create:**
 - Link or plain text (full Turkish character support)
 - Foreground and background colors, presets, transparent background
 - Module style (square, rounded, dot) and finder-eye style
 - Center logo; error correction switches to the highest level automatically
 - Warnings for low contrast, inverted colors and small quiet zone
 - PNG (512–4096 px) and SVG download, copy SVG code
-- Nothing is sent to a server; works offline after the first visit
+- Nothing is sent to a server (reading included); works offline after the first visit
 
 > Tip: test the code with 2–3 different phones before printing. Safest result: dark code, light background, square style.
 
@@ -139,7 +156,12 @@ Data is stored in the user's own browser.
 
 Version numbers are grouped from the GitHub change log. Newest first.
 
-### QR Code Generator
+### QR Code Generator & Reader
+
+**v1.1 — December 8, 2026 · QR reading**
+- New "Read" tab: live camera scanning and reading from an image
+- Scanned link's address is shown, with an "Open link" button
+- App renamed to "QR Code Generator & Reader"
 
 **v1.0 — December 8, 2026**
 - First release: link/text, colors, transparent background
@@ -187,7 +209,7 @@ Version numbers are grouped from the GitHub change log. Newest first.
 
 ```
 /            Barak Pista (index.html, manifest.json, sw.js, icons/)
-/qr/         QR Code Generator (index.html, manifest.json, sw.js, icons/)
+/qr/         QR Code Generator & Reader (index.html, manifest.json, sw.js, icons/)
 ```
 
 The site is published with GitHub Pages from the `main` branch. Pushing a change to `main` updates the live site within a few minutes.

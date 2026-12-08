@@ -1,5 +1,5 @@
 // QR Kod Oluşturucu – internetsiz açılış için uygulama dosyalarını saklar.
-const CACHE = "qr-kod-v1";
+const CACHE = "qr-kod-v2";
 const FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("qr-kod-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "QR Kod Oluşturucu",
+  "name": "QR Kod Oluştur ve Oku",
   "short_name": "QR Kod",
-  "description": "Link veya metinden renkli, logolu QR kod üretir; PNG ve SVG indirir",
+  "description": "QR kod oluşturur (renk, logo, PNG/SVG) ve kamerayla ya da resimden QR okur",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
