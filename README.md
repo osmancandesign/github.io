@@ -6,10 +6,10 @@
 
 Bu depoda tarayıcıda çalışan iki uygulama var. İkisi de kurulum gerektirmez; telefonda **Chrome → ⋮ → "Uygulamayı yükle / Ana ekrana ekle"** ile uygulama gibi kullanılabilir.
 
-| Uygulama | Ne işe yarar | Aç |
-|---|---|---|
-| **Barak Pista Bahçe Yönetim** | Antep fıstığı bahçeleri için gübre, ilaç, stok, işçilik ve hasat takibi | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
-| **QR Kod Oluşturucu** | Link veya metinden renkli, logolu QR kod üretir; PNG ve SVG indirir | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
+| Uygulama | Sürüm | Ne işe yarar | Aç |
+|---|---|---|---|
+| **Barak Pista Bahçe Yönetim** | v1.5 | Antep fıstığı bahçeleri için gübre, ilaç, stok, işçilik ve hasat takibi | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
+| **QR Kod Oluşturucu** | v1.0 | Link veya metinden renkli, logolu QR kod üretir; PNG ve SVG indirir | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
 
 ## Barak Pista Bahçe Yönetim
 
@@ -17,7 +17,8 @@ Antep fıstığı bahçesinin günlük kayıtlarını tek yerde tutar.
 
 - Bahçe tanımlama (alan, dekar)
 - Gübre planı ve ilaçlama tank karışımı
-- Ürün / stok takibi, ödünç ve iade
+- Ürün / stok takibi: SKT, karekod etiketi, ilaç defteri, ödünç ve iade
+- Traktör, mazot stoğu ve bakım
 - Yakıt, işçilik, ödeme ve borç kayıtları
 - Hava durumu ve yıllar arası karşılaştırma
 - Yedek indirme / yükleme, yazdırma veya PDF olarak kaydetme
@@ -35,6 +36,54 @@ Veriler kullanıcının kendi tarayıcısında saklanır.
 - Hiçbir veri sunucuya gönderilmez; bir kez açıldıktan sonra internetsiz de çalışır
 
 > İpucu: Baskıdan önce QR'ı 2–3 farklı telefonla okutun. En güvenli sonuç: koyu QR, açık zemin, kare stil.
+
+## Sürüm Geçmişi
+
+Sürüm numaraları GitHub'daki değişiklik kayıtlarına göre gruplanmıştır. En yeni sürüm en üsttedir.
+
+### QR Kod Oluşturucu
+
+**v1.0 — 8 Aralık 2026**
+- İlk yayın: link/metin, renk seçimi, şeffaf arka plan
+- Nokta ve köşe gözü stilleri
+- Ortaya logo ekleme, otomatik hata toleransı
+- Kontrast ve kenar boşluğu uyarıları
+- PNG ve SVG indirme, SVG kodunu kopyalama
+- Ana ekrana yükleme ve internetsiz çalışma
+
+### Barak Pista Bahçe Yönetim
+
+**v1.5 — 7 Aralık 2026 · İlaçlama ve hava durumu**
+- İlaçlama: etiket dozu, tanker başına miktar, bahçe bazında ve dört bahçe toplamı, stok yeterlik kontrolü
+- Hava durumu için varsayılan konum: Çatalca, Nizip
+
+**v1.4 — 6 Aralık 2026 · Plan ve tank**
+- Plan: ayın işleri, hava durumu uyarısı, dekara miktar, önerilen güçlendirme planı
+- Tank sekmesi: Büyük tanker (5 ton), 2 tonluk tanker, Damlama tankı (100 lt), yapraktan, topraktan, fidan çubuğu
+- 3.000 lt yaprak dozları; fidan çubuğu için su miktarı, en fazla gübre ve karıştırma sırası
+- Her yöntemde ürün ekleme, aylık miktarı yerinde değiştirme, aydan çıkarma
+- Plan düzenlemede yalnızca stoktaki ve plandaki ürünler
+
+**v1.3 — 6 Aralık 2026 · Borç, kişiler, traktör**
+- Borca alım, vade uyarısı, bayi ekstresi karşılaştırma
+- Kişilerden borç, ürün ödünç / iade, kişi bilgisi
+- Traktör ve yakıt: mazot stoğu, işe ve bahçeye göre kullanım, bakım
+- Hedef zararlı listesi resmi adlarla
+
+**v1.2 — 6 Aralık 2026 · Görünüm**
+- Yeni renk paleti (turkuaz ve sarı), beyaz zemin, renkli yazı ve çerçeveler
+- Karanlık modda da beyaz zemin, daha az yuvarlak köşeler
+- Barak Pista logosu: başlık, uygulama simgesi, PDF ve etiketler
+
+**v1.1 — 6 Aralık 2026 · Depo geliştirmeleri**
+- Ürünlere not ve fotoğraf
+- Son kullanma tarihi (SKT), karekod etiketleri, ilaç defteri
+- Zeytin / fidan kayıtları, yıllık karşılaştırma, toplu fiyat güncelleme
+- Yarım / çeyrek ambalaj girişi, "Kullandım" ekranı
+
+**v1.0 — 5 Aralık 2026 · İlk yayın**
+- Uygulamanın ilk hali, telefona yükleme desteği
+- Depo: çuval / bidon adedi ve ambalaj türü
 
 ## Klasör yapısı
 
@@ -55,10 +104,10 @@ Site GitHub Pages ile `main` dalından yayınlanır. Bir dosyayı değiştirip `
 
 This repository hosts two browser-based apps. Neither needs installing; on a phone, use **Chrome → ⋮ → "Install app / Add to Home screen"** to use them like a native app.
 
-| App | What it does | Open |
-|---|---|---|
-| **Barak Pista Orchard Manager** | Fertilizer, spraying, stock, labor and harvest tracking for pistachio orchards (Turkish UI) | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
-| **QR Code Generator** | Creates colored QR codes with an optional center logo; downloads PNG and SVG (Turkish UI) | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
+| App | Version | What it does | Open |
+|---|---|---|---|
+| **Barak Pista Orchard Manager** | v1.5 | Fertilizer, spraying, stock, labor and harvest tracking for pistachio orchards (Turkish UI) | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
+| **QR Code Generator** | v1.0 | Creates colored QR codes with an optional center logo; downloads PNG and SVG (Turkish UI) | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
 
 ## Barak Pista Orchard Manager
 
@@ -66,7 +115,8 @@ Keeps a pistachio orchard's day-to-day records in one place.
 
 - Orchard setup (area in decares)
 - Fertilizer plan and spray-tank mixes
-- Product / stock tracking, loans and returns
+- Product / stock tracking: expiry dates, QR labels, pesticide log, loans and returns
+- Tractor, diesel stock and maintenance
 - Fuel, labor, payment and debt records
 - Weather and year-over-year comparison
 - Backup download / restore, print or save as PDF
@@ -84,6 +134,54 @@ Data is stored in the user's own browser.
 - Nothing is sent to a server; works offline after the first visit
 
 > Tip: test the code with 2–3 different phones before printing. Safest result: dark code, light background, square style.
+
+## Version History
+
+Version numbers are grouped from the GitHub change log. Newest first.
+
+### QR Code Generator
+
+**v1.0 — December 8, 2026**
+- First release: link/text, colors, transparent background
+- Module and finder-eye styles
+- Center logo with automatic error-correction level
+- Contrast and quiet-zone warnings
+- PNG and SVG download, copy SVG code
+- Installable to home screen, works offline
+
+### Barak Pista Orchard Manager
+
+**v1.5 — December 7, 2026 · Spraying and weather**
+- Spraying: label dose, amount per tanker, per-orchard and four-orchard totals, stock sufficiency check
+- Default weather location: Çatalca, Nizip
+
+**v1.4 — December 6, 2026 · Plan and tank**
+- Plan: monthly tasks, weather warning, amount per decare, suggested strengthening plan
+- Tank tab: large tanker (5 t), 2 t tanker, drip tank (100 L), foliar, soil, sapling rod
+- 3,000 L foliar doses; water, maximum fertilizer and mixing order for the sapling rod
+- Add products per method, edit monthly amounts in place, remove from a month
+- Plan editing limited to products in stock or already in the plan
+
+**v1.3 — December 6, 2026 · Debt, contacts, tractor**
+- Purchases on credit, due-date warning, dealer statement comparison
+- Debts with people, product loans / returns, contact details
+- Tractor and fuel: diesel stock, usage by job and orchard, maintenance
+- Target pest list with official names
+
+**v1.2 — December 6, 2026 · Look and feel**
+- New color palette (turquoise and yellow), white background, colored text and borders
+- White background in dark mode too, less rounded corners
+- Barak Pista logo: header, app icon, PDF and labels
+
+**v1.1 — December 6, 2026 · Storage improvements**
+- Notes and photos on products
+- Expiry dates, QR labels, pesticide log
+- Olive / sapling records, yearly comparison, bulk price update
+- Half / quarter package entry, "Used" screen
+
+**v1.0 — December 5, 2026 · First release**
+- First version of the app, installable on phones
+- Storage: sack / jerrycan count and package type
 
 ## Folder structure
 
