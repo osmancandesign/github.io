@@ -1,6 +1,6 @@
-// QR Kod Oluştur ve Oku – sürüm 1.4.1
+// QR Kod Oluştur ve Oku – sürüm 1.4.2
 // İnternet varsa her zaman en yeni dosyayı alır (önbelleği atlayarak), yoksa saklanan kopyayı açar.
-const CACHE = "qr-kod-v7";
+const CACHE = "qr-kod-v8";
 const FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./zxing_reader.wasm"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(f, {cache: "reload"}).then(r => r.ok && c.put(f, r)).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("qr-kod-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

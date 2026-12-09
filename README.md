@@ -9,7 +9,7 @@ Bu depoda tarayıcıda çalışan iki uygulama var. İkisi de kurulum gerektirme
 | Uygulama | Sürüm | Ne işe yarar | Aç |
 |---|---|---|---|
 | **Barak Pista Bahçe Yönetim** | v1.5 | Antep fıstığı bahçeleri için gübre, ilaç, stok, işçilik ve hasat takibi | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
-| **QR Kod Oluştur ve Oku** | v1.4.1 | Renkli, logolu QR kod üretir (PNG/SVG); kamerayla veya resimden QR okur | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
+| **QR Kod Oluştur ve Oku** | v1.4.2 | Renkli, logolu QR kod üretir (PNG/SVG); kamerayla veya resimden QR okur | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
 
 ## Barak Pista Bahçe Yönetim
 
@@ -48,6 +48,11 @@ Veriler kullanıcının kendi tarayıcısında saklanır.
 Sürüm numaraları GitHub'daki değişiklik kayıtlarına göre gruplanmıştır. En yeni sürüm en üsttedir.
 
 ### QR Kod Oluştur ve Oku
+
+**v1.4.2 — 9 Aralık 2026 · Tarama teşhisi**
+- Tarama sırasında süre, taranan kare sayısı, okuma motoru ve kamera çözünürlüğü görünür
+- "Görüntüyü kaydet" düğmesi: kameranın o anki görüntüsünü kaydeder (sorun incelemek için)
+- Taramada hata olursa tarama durmaz, devam eder; takılan telefon okuyucusu için süre sınırı
 
 **v1.4.1 — 9 Aralık 2026 · Güncelleme düzeltmesi**
 - Yüklü uygulama yeni sürümü artık hemen alır (önbellekte eski kopya kalmıyor), yeni sürüm gelince sayfa kendini bir kez yeniler
@@ -137,7 +142,7 @@ This repository hosts two browser-based apps. Neither needs installing; on a pho
 | App | Version | What it does | Open |
 |---|---|---|---|
 | **Barak Pista Orchard Manager** | v1.5 | Fertilizer, spraying, stock, labor and harvest tracking for pistachio orchards (Turkish UI) | [osmancandesign.github.io/github.io](https://osmancandesign.github.io/github.io/) |
-| **QR Code Generator & Reader** | v1.4.1 | Creates colored QR codes with an optional logo (PNG/SVG); reads QR codes from the camera or an image (Turkish UI) | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
+| **QR Code Generator & Reader** | v1.4.2 | Creates colored QR codes with an optional logo (PNG/SVG); reads QR codes from the camera or an image (Turkish UI) | [osmancandesign.github.io/github.io/qr](https://osmancandesign.github.io/github.io/qr/) |
 
 ## Barak Pista Orchard Manager
 
@@ -176,6 +181,11 @@ Data is stored in the user's own browser.
 Version numbers are grouped from the GitHub change log. Newest first.
 
 ### QR Code Generator & Reader
+
+**v1.4.2 — December 9, 2026 · Scan diagnostics**
+- Elapsed time, frames scanned, decoder and camera resolution shown while scanning
+- "Save frame" button saves the current camera image (for troubleshooting)
+- Errors no longer stop a scan; timeout for a stuck built-in detector
 
 **v1.4.1 — December 9, 2026 · Update fix**
 - Installed app now picks up new versions right away (no stale cached copy) and reloads itself once when one arrives
