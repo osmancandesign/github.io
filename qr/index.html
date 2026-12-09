@@ -192,11 +192,17 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 .cam .frame i:nth-child(2){top:0;right:0;border-top-width:4px;border-right-width:4px}
 .cam .frame i:nth-child(3){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px}
 .cam .frame i:nth-child(4){bottom:0;right:0;border-bottom-width:4px;border-right-width:4px}
+.cam:not(.scanning) .scan{display:none}
 .cam .scan{position:absolute;left:0;right:0;height:2px;background:#ff6a4d;box-shadow:0 0 12px #ff6a4d;animation:sc 2.2s ease-in-out infinite alternate}
 @keyframes sc{from{top:4%}to{top:96%}}
 .cam .idle{position:relative;text-align:center;padding:24px;max-width:30ch}
 .cam .idle svg{width:72px;height:72px;margin-bottom:10px;opacity:.85}
 .cam .idle p{margin:0 0 16px;color:#cfc8bf}
+.scanb{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);min-width:190px;min-height:54px;border-radius:999px;border:0;background:#c8371e;color:#fff;font:600 17px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0 22px}
+.scanb:disabled{background:#6b625a;cursor:default}
+.cam:not(.on) .scanb,.cam:not(.on) .prog{display:none}
+.prog{position:absolute;left:0;right:0;top:0;height:4px;background:rgba(255,255,255,.15)}
+.prog i{display:block;height:100%;width:0;background:#ff6a4d}
 .cam.on .idle{display:none}.cam:not(.on) .frame,.cam:not(.on) video{display:none}
 .btn.lt{background:#ece8e2;color:#141210;border-color:#ece8e2}
 .res{margin-top:14px}
@@ -212,10 +218,12 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
         <div class="cam" id="cam">
           <video id="vid" playsinline muted></video>
           <div class="frame"><i></i><i></i><i></i><i></i><div class="scan"></div></div>
+          <div class="prog"><i id="progBar"></i></div>
+          <button class="scanb" id="scanBtn" type="button">QR'ı oku</button>
           <div id="camName" style="position:absolute;left:10px;bottom:8px;font-size:13px;color:#fff;text-shadow:0 1px 3px #000"></div>
           <div class="idle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/></svg>
-            <p>Kamerayı aç ve QR kodu çerçevenin içine getir.</p>
+            <p>Kamerayı aç, QR'ı çerçeveye getir, net görününce <b>"QR'ı oku"</b>ya bas.</p>
             <button class="btn lt" id="camOn" type="button">Kamerayı aç</button>
           </div>
         </div>
@@ -445,7 +453,7 @@ async function startCam(){
     const cur=stream.getVideoTracks()[0].getSettings().deviceId;const i=cams.findIndex(d=>d.deviceId===cur);if(i>=0)camIx=i;
     $('camSw').hidden=cams.length<2;const st=stream.getVideoTracks()[0].getSettings();$('camName').textContent=(cams.length>1?`Kamera ${camIx+1} / ${cams.length} · `:'')+(st.width?`${st.width}×${st.height}`:'')}catch(e){}
   const v=$('vid');v.srcObject=stream;try{await v.play()}catch(e){}
-  ui(true);tick=0;setupTrack();loop();
+  ui(true);tick=0;setupTrack();scanEnd(false,true);
 }
 function setupTrack(){
   const tr=stream&&stream.getVideoTracks()[0];$('zoomBox').hidden=true;if(!tr||!tr.getCapabilities)return;
@@ -454,14 +462,26 @@ function setupTrack(){
   if(c.zoom&&c.zoom.max>c.zoom.min){const z=$('zoom');z.min=c.zoom.min;z.max=Math.min(c.zoom.max,c.zoom.min*5);z.step=c.zoom.step||.1;z.value=c.zoom.min;$('zoomBox').hidden=false;
     z.oninput=()=>tr.applyConstraints({advanced:[{zoom:+z.value}]}).catch(()=>{})}
 }
+const SCAN_MS=10000;let scanning=false,t0=0;
+function scanStart(){
+  if(!stream||scanning)return;scanning=true;t0=Date.now();tick=0;msg('');
+  $('cam').classList.add('scanning');$('scanBtn').disabled=true;$('scanBtn').textContent='Taranıyor…';loop();
+}
+function scanEnd(fail,quiet){
+  scanning=false;clearTimeout(timer);$('cam').classList.remove('scanning');
+  $('scanBtn').disabled=false;$('scanBtn').textContent=fail?'Tekrar oku':"QR'ı oku";$('progBar').style.width='0';
+  if(fail&&!quiet)msg('QR okunamadı. QR çerçevenin içinde ve net olsun; bilgisayar kamerasında 30–50 cm uzak tut. Sonra tekrar "QR\'ı oku"ya bas.','w');
+}
 function loop(){
-  if(!stream)return;const v=$('vid');
+  if(!stream||!scanning)return;const v=$('vid');
+  const el=Date.now()-t0;$('progBar').style.width=Math.min(100,el/SCAN_MS*100)+'%';
+  if(el>SCAN_MS)return scanEnd(true);
   if(v.readyState<2){timer=setTimeout(loop,200);return}
   const w=v.videoWidth,h=v.videoHeight,m=tick++%3;
   const job=m===0?decode(v,w,h,900,'dontInvert',.7):m===1?decode(v,w,h,1100,'attemptBoth',.95,false):decode(v,w,h,1280,'attemptBoth',0,false);
-  job.then(t=>{if(!stream)return;if(t){stopCam();found(t)}else timer=setTimeout(loop,120)});
+  job.then(t=>{if(!stream||!scanning)return;if(t){scanEnd(false,true);stopCam();found(t)}else timer=setTimeout(loop,60)});
 }
-function stopCam(){clearTimeout(timer);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null;ui(false)}
+function stopCam(){scanning=false;clearTimeout(timer);$('cam').classList.remove('scanning');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('vid').srcObject=null;ui(false)}
 function camErr(e){
   const inClaude=!!(window.claude&&window.claude.use);
   if(inClaude)msg('Kamera bu görünümde kapalı. GitHub sürümünde açılır: osmancandesign.github.io/github.io/qr — ya da "Resimden oku"yu kullan.','w');
@@ -470,6 +490,8 @@ function camErr(e){
   else msg('Kamera açılamadı. "Resimden oku"yu kullanabilirsin.','w');
 }
 $('camOn').onclick=startCam;
+$('scanBtn').onclick=scanStart;$('vid').onclick=scanStart;
+document.addEventListener('keydown',e=>{if(stream&&!scanning&&(e.key===' '||e.key==='Enter')&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();scanStart()}});
 $('camSw').onclick=async()=>{if(cams.length<2)return;camIx=(camIx+1)%cams.length;try{localStorage.setItem('qr-cam',cams[camIx].deviceId)}catch(e){}stopCam();await startCam()};$('camOff').onclick=stopCam;
 $('rAgain').onclick=()=>{$('res').hidden=true;$('rEmpty').hidden=false;startCam()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
