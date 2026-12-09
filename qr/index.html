@@ -68,6 +68,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <button type="button" role="tab" id="tMake" aria-selected="true">Oluştur</button>
     <button type="button" role="tab" id="tRead" aria-selected="false">Oku</button>
   </nav>
+  <span id="ver" style="margin-left:12px;font-size:13px;color:var(--mute);white-space:nowrap">Sürüm 1.4.1</span>
   <div id="vMake">
   <div class="grid">
     <section class="stage" aria-label="Önizleme">
@@ -513,6 +514,12 @@ $('imgIn').onchange=e=>{
 route();
 }
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}});
+}
+</script>
 </body>
 </html>
